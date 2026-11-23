@@ -9,7 +9,7 @@ var searchData=
   ['mheight_6',['mHeight',['../classMandrill_1_1App.html#a7f1d750dd9d33d5562646b1f8730e665',1,'Mandrill::App']]],
   ['mindepthbounds_7',['minDepthBounds',['../structMandrill_1_1PipelineDesc.html#a8e52777b9eafa6bd0bfa2e0324bdfb3e',1,'Mandrill::PipelineDesc']]],
   ['minsampleshading_8',['minSampleShading',['../structMandrill_1_1PipelineDesc.html#a1192ba530607de39804c8cee292625ff',1,'Mandrill::PipelineDesc']]],
-  ['mlp_9',['mlp',['../classMandrill_1_1MLP.html',1,'Mandrill::MLP'],['../classMandrill_1_1MLP.html#a7fba12f6897af04a3fcfda05e86b79c9',1,'Mandrill::MLP::MLP()']]],
+  ['mlp_9',['MLP',['../classMandrill_1_1MLP.html',1,'Mandrill::MLP'],['../classMandrill_1_1MLP.html#a7fba12f6897af04a3fcfda05e86b79c9',1,'Mandrill::MLP::MLP()']]],
   ['mlplocations_10',['MLPLocations',['../structMandrill_1_1MLPLocations.html',1,'Mandrill']]],
   ['mousecapturedbygui_11',['mouseCapturedByGUI',['../classMandrill_1_1App.html#a27d8b613d0b26575629b9c13da4377cc',1,'Mandrill::App']]],
   ['mpdevice_12',['mpDevice',['../classMandrill_1_1Pipeline.html#a308934314f5aca22e9035d63ebdeef3b',1,'Mandrill::Pipeline']]],

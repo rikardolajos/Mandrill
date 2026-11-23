@@ -10,13 +10,13 @@ var searchData=
   ['depthcompareop_7',['depthCompareOp',['../structMandrill_1_1PipelineDesc.html#ad799dcc5eb46e28a9cbd4cce101762ea',1,'Mandrill::PipelineDesc']]],
   ['depthtestenable_8',['depthTestEnable',['../structMandrill_1_1PipelineDesc.html#a0ddbae73e45da9a426875d77a663f21d',1,'Mandrill::PipelineDesc']]],
   ['depthwriteenable_9',['depthWriteEnable',['../structMandrill_1_1PipelineDesc.html#a1e34e04ff873e88113b3763f3b80299c',1,'Mandrill::PipelineDesc']]],
-  ['descriptor_10',['descriptor',['../classMandrill_1_1Descriptor.html',1,'Mandrill::Descriptor'],['../classMandrill_1_1Descriptor.html#aa91d164a34d1ec8f299f180ef0ac1d3d',1,'Mandrill::Descriptor::Descriptor()']]],
+  ['descriptor_10',['Descriptor',['../classMandrill_1_1Descriptor.html',1,'Mandrill::Descriptor'],['../classMandrill_1_1Descriptor.html#aa91d164a34d1ec8f299f180ef0ac1d3d',1,'Mandrill::Descriptor::Descriptor()']]],
   ['destroygui_11',['destroyGUI',['../classMandrill_1_1App.html#ae1f85a1abcf91f6ea4a070b7b4aaf5c3',1,'Mandrill::App']]],
   ['destroypipeline_12',['destroyPipeline',['../classMandrill_1_1Pipeline.html#a01fc1d24a99e5149cb06765d4b503254',1,'Mandrill::Pipeline']]],
-  ['device_13',['device',['../classMandrill_1_1Device.html',1,'Mandrill::Device'],['../classMandrill_1_1Device.html#afdd3d9e8957f1f36297babd726e679ba',1,'Mandrill::Device::Device()']]],
+  ['device_13',['Device',['../classMandrill_1_1Device.html',1,'Mandrill::Device'],['../classMandrill_1_1Device.html#afdd3d9e8957f1f36297babd726e679ba',1,'Mandrill::Device::Device()']]],
   ['dispatch_14',['dispatch',['../classMandrill_1_1ComputePipeline.html#a3b912bd50b4f0022dd490229040b2735',1,'Mandrill::ComputePipeline']]],
   ['dispatchgroups_15',['dispatchGroups',['../classMandrill_1_1ComputePipeline.html#af1b4dd20072d863d12395722c8a816f2',1,'Mandrill::ComputePipeline']]],
   ['drawmeshes_16',['drawMeshes',['../classMandrill_1_1Node.html#ae3997a25702e17af4d811187534ed49e',1,'Mandrill::Node']]],
-  ['dynamicbuffer_17',['dynamicbuffer',['../classMandrill_1_1DynamicBuffer.html',1,'Mandrill::DynamicBuffer'],['../classMandrill_1_1DynamicBuffer.html#a562c76ae8d268caa90610f10b7c60acd',1,'Mandrill::DynamicBuffer::DynamicBuffer()']]],
+  ['dynamicbuffer_17',['DynamicBuffer',['../classMandrill_1_1DynamicBuffer.html',1,'Mandrill::DynamicBuffer'],['../classMandrill_1_1DynamicBuffer.html#a562c76ae8d268caa90610f10b7c60acd',1,'Mandrill::DynamicBuffer::DynamicBuffer()']]],
   ['dynamicstates_18',['dynamicStates',['../structMandrill_1_1PipelineDesc.html#a959acf9fca2196ff16249dd682640f54',1,'Mandrill::PipelineDesc']]]
 ];

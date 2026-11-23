@@ -3,7 +3,7 @@ var searchData=
   ['accelerationstructure_0',['AccelerationStructure',['../classMandrill_1_1AccelerationStructure.html#a43d362b878b7e3ecf274705067da5af3',1,'Mandrill::AccelerationStructure']]],
   ['acquirenextimage_1',['acquireNextImage',['../classMandrill_1_1Swapchain.html#ac63dec3f223c173de1c7dcec74444e16',1,'Mandrill::Swapchain']]],
   ['addmaterial_2',['addMaterial',['../classMandrill_1_1Scene.html#abc74b98df96c6f835b393c26e31d9fac',1,'Mandrill::Scene']]],
-  ['addmesh_3',['addmesh',['../classMandrill_1_1Node.html#a104d961fda6e0de1c4dbf1ecd2203d04',1,'Mandrill::Node::addMesh()'],['../classMandrill_1_1Scene.html#acf3af028d73c323af9d6d2759a800364',1,'Mandrill::Scene::addMesh(const std::vector&lt; Vertex &gt; vertices, const std::vector&lt; uint32_t &gt; indices, uint32_t materialIndex)']]],
+  ['addmesh_3',['addMesh',['../classMandrill_1_1Node.html#a104d961fda6e0de1c4dbf1ecd2203d04',1,'Mandrill::Node::addMesh()'],['../classMandrill_1_1Scene.html#acf3af028d73c323af9d6d2759a800364',1,'Mandrill::Scene::addMesh(const std::vector&lt; Vertex &gt; vertices, const std::vector&lt; uint32_t &gt; indices, uint32_t materialIndex)']]],
   ['addmeshfromfile_4',['addMeshFromFile',['../classMandrill_1_1Scene.html#a2715b11db38a70753f26d66b32581e18',1,'Mandrill::Scene']]],
   ['addnode_5',['addNode',['../classMandrill_1_1Scene.html#a82ec0ac8c1bc8cd64d8627d0573d2a44',1,'Mandrill::Scene']]],
   ['addnodesfromfile_6',['addNodesFromFile',['../classMandrill_1_1Scene.html#ae7e6b6192f295bdb9b0c7e3aa77bc54c',1,'Mandrill::Scene']]],

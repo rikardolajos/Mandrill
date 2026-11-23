@@ -43,7 +43,7 @@ var NAVTREE =
     ] ],
     [ "OpenVDB", "index.html#autotoc_md15", null ],
     [ "Namespaces", "namespaces.html", [
-      [ "Namespace List", "namespaces.html", null ],
+      [ "Namespace List", "namespaces.html", "namespaces_dup" ],
       [ "Namespace Members", "namespacemembers.html", [
         [ "All", "namespacemembers.html", null ],
         [ "Functions", "namespacemembers_func.html", null ]
@@ -69,8 +69,11 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "AABB_8h_source.html",
-"classMandrill_1_1Pass.html#ac9faaa61feb8f6f1e57b266679482595"
+"classMandrill_1_1Device.html#a9b19d40bce2bccfda7bc6ee549ae5f60",
+"classMandrill_1_1Pipeline.html#af3be18e1763a8b84105fdf3d14f25d03",
+"functions_r.html"
 ];
 
-var SYNCONMSG = 'click to disable panel synchronisation';
-var SYNCOFFMSG = 'click to enable panel synchronisation';
+var SYNCONMSG = 'click to disable panel synchronization';
+var SYNCOFFMSG = 'click to enable panel synchronization';
+var LISTOFALLMEMBERS = 'List of all members';
