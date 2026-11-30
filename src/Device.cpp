@@ -436,7 +436,6 @@ void Device::createDevice(const std::vector<const char*>& extensions, VkPhysical
         .pQueuePriorities = &queuePriority,
     };
 
-    // Query supported features so unsupported features (e.g. geometryShader on Apple Silicon) are not requested
     VkPhysicalDeviceVulkan14Features supported14 = {
         .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_4_FEATURES,
     };
