@@ -1,4 +1,4 @@
-add_library(Mandrill SHARED
+add_library(Mandrill STATIC
 	"AABB.h"
 	"AccelerationStructure.cpp"
 	"AccelerationStructure.h"

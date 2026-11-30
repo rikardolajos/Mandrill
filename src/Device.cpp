@@ -17,7 +17,7 @@
 #include "Shader.h"
 #include "Texture.h"
 
-#if MANDRILL_LINUX
+#if MANDRILL_LINUX || MANDRILL_MACOS
 #include <csignal>
 #endif
 
@@ -37,10 +37,10 @@ static VKAPI_ATTR VkBool32 VKAPI_CALL debugCallback(VkDebugUtilsMessageSeverityF
     case VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT:
         Log::Error("{}: {}", pCallbackData->pMessageIdName, pCallbackData->pMessage);
 #if MANDRILL_WINDOWS 
-        __debugbreak();         // Vulkan encountered an error and since you are running Mandrill
-#elif MANDRILL_LINUX            // in debug mode, the execution is halted. You can inspect the log,
-        std::raise(SIGTRAP);    // and the call stack in your debugger to find out where in the code
-#endif                          // the error was encountered.
+        __debugbreak();                     // Vulkan encountered an error and since you are running Mandrill
+#elif MANDRILL_LINUX || MANDRILL_MACOS      // in debug mode, the execution is halted. You can inspect the log,
+        std::raise(SIGTRAP);                // and the call stack in your debugger to find out where in the code
+#endif                                      // the error was encountered.
         break; 
     }
     // clang-format on
@@ -436,21 +436,43 @@ void Device::createDevice(const std::vector<const char*>& extensions, VkPhysical
         .pQueuePriorities = &queuePriority,
     };
 
+    // Query supported features so unsupported features (e.g. geometryShader on Apple Silicon) are not requested
+    VkPhysicalDeviceVulkan14Features supported14 = {
+        .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_4_FEATURES,
+    };
+    VkPhysicalDeviceVulkan13Features supported13 = {
+        .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES,
+        .pNext = &supported14,
+    };
+    VkPhysicalDeviceVulkan12Features supported12 = {
+        .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES,
+        .pNext = &supported13,
+    };
+    VkPhysicalDeviceVulkan11Features supported11 = {
+        .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_1_FEATURES,
+        .pNext = &supported12,
+    };
+    VkPhysicalDeviceFeatures2 supported2 = {
+        .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2,
+        .pNext = &supported11,
+    };
+    vkGetPhysicalDeviceFeatures2(mPhysicalDevice, &supported2);
+
     // Default features
     VkPhysicalDeviceFeatures2 features2 = {
         .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2,
         .features =
             {
-                .independentBlend = VK_TRUE,
-                .geometryShader = VK_TRUE,
-                .tessellationShader = VK_TRUE,
-                .fillModeNonSolid = VK_TRUE,
-                .wideLines = VK_TRUE,
-                .largePoints = VK_TRUE,
-                .samplerAnisotropy = VK_TRUE,
-                .vertexPipelineStoresAndAtomics = VK_TRUE,
-                .fragmentStoresAndAtomics = VK_TRUE,
-                .shaderInt64 = VK_TRUE,
+                .independentBlend = supported2.features.independentBlend,
+                .geometryShader = supported2.features.geometryShader,
+                .tessellationShader = supported2.features.tessellationShader,
+                .fillModeNonSolid = supported2.features.fillModeNonSolid,
+                .wideLines = supported2.features.wideLines,
+                .largePoints = supported2.features.largePoints,
+                .samplerAnisotropy = supported2.features.samplerAnisotropy,
+                .vertexPipelineStoresAndAtomics = supported2.features.vertexPipelineStoresAndAtomics,
+                .fragmentStoresAndAtomics = supported2.features.fragmentStoresAndAtomics,
+                .shaderInt64 = supported2.features.shaderInt64,
             },
     };
 
@@ -475,27 +497,27 @@ void Device::createDevice(const std::vector<const char*>& extensions, VkPhysical
     VkPhysicalDeviceVulkan12Features vk12Features = {
         .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES,
         .pNext = &vk11Features,
-        .uniformAndStorageBuffer8BitAccess = VK_TRUE,
-        .descriptorIndexing = mRayTracingSupport,
-        .timelineSemaphore = VK_TRUE,
-        .bufferDeviceAddress = VK_TRUE,
-        .vulkanMemoryModel = VK_TRUE,
-        .vulkanMemoryModelDeviceScope = VK_TRUE,
+        .uniformAndStorageBuffer8BitAccess = supported12.uniformAndStorageBuffer8BitAccess,
+        .descriptorIndexing = mRayTracingSupport ? supported12.descriptorIndexing : VK_FALSE,
+        .timelineSemaphore = supported12.timelineSemaphore,
+        .bufferDeviceAddress = supported12.bufferDeviceAddress,
+        .vulkanMemoryModel = supported12.vulkanMemoryModel,
+        .vulkanMemoryModelDeviceScope = supported12.vulkanMemoryModelDeviceScope,
     };
 
     VkPhysicalDeviceVulkan13Features vk13Features = {
         .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES,
         .pNext = &vk12Features,
-        .shaderDemoteToHelperInvocation = VK_TRUE,
-        .synchronization2 = VK_TRUE,
-        .dynamicRendering = VK_TRUE,
+        .shaderDemoteToHelperInvocation = supported13.shaderDemoteToHelperInvocation,
+        .synchronization2 = supported13.synchronization2,
+        .dynamicRendering = supported13.dynamicRendering,
     };
 
     VkPhysicalDeviceVulkan14Features vk14Features = {
         .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_4_FEATURES,
         .pNext = &vk13Features,
-        .dynamicRenderingLocalRead = VK_TRUE,
-        .pushDescriptor = VK_TRUE,
+        .dynamicRenderingLocalRead = supported14.dynamicRenderingLocalRead,
+        .pushDescriptor = supported14.pushDescriptor,
     };
 
     features2.pNext = &vk14Features;

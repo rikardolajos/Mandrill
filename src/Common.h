@@ -7,6 +7,11 @@
 #include <windows.h>
 #endif
 
+#if defined(__APPLE__)
+#include <mach-o/dyld.h>
+#include <climits>
+#endif
+
 #define GLFW_INCLUDE_VULKAN
 #include <GLFW/glfw3.h>
 
@@ -82,12 +87,15 @@
 // Platform
 #define MANDRILL_PLATFORM_WINDOWS 1
 #define MANDRILL_PLATFORM_LINUX 2
+#define MANDRILL_PLATFORM_MACOS 3
 
 #ifndef MANDRILL_PLATFORM
 #if defined(_WIN64)
 #define MANDRILL_PLATFORM MANDRILL_PLATFORM_WINDOWS
 #elif defined(__linux__)
 #define MANDRILL_PLATFORM MANDRILL_PLATFORM_LINUX
+#elif defined(__APPLE__)
+#define MANDRILL_PLATFORM MANDRILL_PLATFORM_MACOS
 #else
 #error "Unsupported target platform"
 #endif
@@ -95,12 +103,13 @@
 
 #define MANDRILL_WINDOWS (MANDRILL_PLATFORM == MANDRILL_PLATFORM_WINDOWS)
 #define MANDRILL_LINUX (MANDRILL_PLATFORM == MANDRILL_PLATFORM_LINUX)
+#define MANDRILL_MACOS (MANDRILL_PLATFORM == MANDRILL_PLATFORM_MACOS)
 
 // Library export
 #if MANDRILL_WINDOWS
 #define MANDRILL_API_EXPORT __declspec(dllexport)
 #define MANDRILL_API_IMPORT __declspec(dllimport)
-#elif MANDRILL_LINUX
+#elif MANDRILL_LINUX || MANDRILL_MACOS
 #define MANDRILL_API_EXPORT __attribute__((visibility("default")))
 #define MANDRILL_API_IMPORT
 #endif
@@ -152,6 +161,12 @@ namespace Mandrill
         TCHAR szFile[260] = {0};
         GetModuleFileNameA(NULL, szFile, 260);
         path = std::filesystem::path(szFile);
+#elif MANDRILL_MACOS
+        char szFile[PATH_MAX];
+        uint32_t size = sizeof(szFile);
+        if (_NSGetExecutablePath(szFile, &size) == 0) {
+            path = std::filesystem::canonical(szFile);
+        }
 #elif MANDRILL_LINUX
         path = std::filesystem::canonical("/proc/self/exe");
 #endif
@@ -178,7 +193,7 @@ namespace Mandrill
         return GetResourceDirectory() / resource;
     }
 
-#if MANDRILL_LINUX
+#if MANDRILL_LINUX || MANDRILL_MACOS
 #define LPCSTR const char*
 #endif
     /// <summary>
@@ -210,6 +225,18 @@ namespace Mandrill
             return std::string(ofn.lpstrFile);
         }
 
+#elif MANDRILL_MACOS
+        char filename[1024];
+        FILE* f = popen("osascript -e 'POSIX path of (choose file with prompt \"Select file\")' 2>/dev/null", "r");
+
+        if (f) {
+            if (fgets(filename, sizeof(filename), f)) {
+                filename[std::strcspn(filename, "\n")] = 0; // Remove trailing new line
+                pclose(f);
+                return std::string(filename);
+            }
+            pclose(f);
+        }
 #elif MANDRILL_LINUX
         char filename[1024];
         FILE* f = popen("zenity --file-selection --modal --title=\"Select file\"", "r");

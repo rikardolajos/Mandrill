@@ -416,6 +416,10 @@ void App::baseGUI(ptr<Device> pDevice, ptr<Swapchain> pSwapchain, std::vector<pt
             if (ImGui::Button("Go to repo")) {
 #if MANDRILL_WINDOWS
                 ShellExecute(0, 0, "https://github.com/rikardolajos/Mandrill/tree/master", 0, 0, SW_SHOW);
+#elif MANDRILL_MACOS
+                if (std::system("open https://github.com/rikardolajos/Mandrill/tree/master")) {
+                    Log::Error("Unable to open browser");
+                }
 #elif MANDRILL_LINUX
                 if (std::system("xdg-open https://github.com/rikardolajos/Mandrill/tree/master")) {
                     Log::Error("Unable to open browser");
@@ -549,6 +553,7 @@ void App::initGLFW(const std::string& title, uint32_t width, uint32_t height)
         Check::GLFW();
     }
 
+#if !MANDRILL_MACOS
     GLFWimage image = {};
     image.pixels =
         stbi_load(GetResourcePath("textures/icon.png").string().c_str(), &image.width, &image.height, nullptr, 4);
@@ -558,6 +563,7 @@ void App::initGLFW(const std::string& title, uint32_t width, uint32_t height)
     } else {
         Log::Error("Failed to load icon.png");
     }
+#endif
 
     if (!glfwVulkanSupported()) {
         Log::Error("Failed to find Vulkan");
