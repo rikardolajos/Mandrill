@@ -45,8 +45,10 @@
 
 #include <algorithm>
 #include <array>
+#include <climits>
 #include <concepts>
 #include <condition_variable>
+#include <cstring>
 #include <ctime>
 #include <filesystem>
 #include <format>
