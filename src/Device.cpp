@@ -457,21 +457,43 @@ void Device::createDevice(const std::vector<const char*>& extensions, VkPhysical
     };
     vkGetPhysicalDeviceFeatures2(mPhysicalDevice, &supported2);
 
+    // Mandrill itself depends on the required features, so a device without them cannot be used. The optional ones
+    // are only needed by some shaders and pipelines, and are enabled when the device supports them; Apple GPUs, for
+    // example, have neither geometry shaders nor wide lines.
+    std::vector<const char*> missingRequired;
+    std::vector<const char*> missingOptional;
+
+    auto required = [&](VkBool32 supported, const char* name) -> VkBool32 {
+        if (!supported) {
+            missingRequired.push_back(name);
+        }
+        return VK_TRUE;
+    };
+
+    auto optional = [&](VkBool32 supported, const char* name) -> VkBool32 {
+        if (!supported) {
+            missingOptional.push_back(name);
+        }
+        return supported;
+    };
+
     // Default features
     VkPhysicalDeviceFeatures2 features2 = {
         .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2,
         .features =
             {
-                .independentBlend = supported2.features.independentBlend,
-                .geometryShader = supported2.features.geometryShader,
-                .tessellationShader = supported2.features.tessellationShader,
-                .fillModeNonSolid = supported2.features.fillModeNonSolid,
-                .wideLines = supported2.features.wideLines,
-                .largePoints = supported2.features.largePoints,
-                .samplerAnisotropy = supported2.features.samplerAnisotropy,
-                .vertexPipelineStoresAndAtomics = supported2.features.vertexPipelineStoresAndAtomics,
-                .fragmentStoresAndAtomics = supported2.features.fragmentStoresAndAtomics,
-                .shaderInt64 = supported2.features.shaderInt64,
+                .independentBlend = optional(supported2.features.independentBlend, "independentBlend"),
+                .geometryShader = optional(supported2.features.geometryShader, "geometryShader"),
+                .tessellationShader = optional(supported2.features.tessellationShader, "tessellationShader"),
+                .fillModeNonSolid = optional(supported2.features.fillModeNonSolid, "fillModeNonSolid"),
+                .wideLines = optional(supported2.features.wideLines, "wideLines"),
+                .largePoints = optional(supported2.features.largePoints, "largePoints"),
+                .samplerAnisotropy = optional(supported2.features.samplerAnisotropy, "samplerAnisotropy"),
+                .vertexPipelineStoresAndAtomics =
+                    optional(supported2.features.vertexPipelineStoresAndAtomics, "vertexPipelineStoresAndAtomics"),
+                .fragmentStoresAndAtomics =
+                    optional(supported2.features.fragmentStoresAndAtomics, "fragmentStoresAndAtomics"),
+                .shaderInt64 = optional(supported2.features.shaderInt64, "shaderInt64"),
             },
     };
 
@@ -496,30 +518,55 @@ void Device::createDevice(const std::vector<const char*>& extensions, VkPhysical
     VkPhysicalDeviceVulkan12Features vk12Features = {
         .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES,
         .pNext = &vk11Features,
-        .uniformAndStorageBuffer8BitAccess = supported12.uniformAndStorageBuffer8BitAccess,
+        .uniformAndStorageBuffer8BitAccess =
+            optional(supported12.uniformAndStorageBuffer8BitAccess, "uniformAndStorageBuffer8BitAccess"),
         .descriptorIndexing = mRayTracingSupport ? supported12.descriptorIndexing : VK_FALSE,
-        .timelineSemaphore = supported12.timelineSemaphore,
-        .bufferDeviceAddress = supported12.bufferDeviceAddress,
-        .vulkanMemoryModel = supported12.vulkanMemoryModel,
-        .vulkanMemoryModelDeviceScope = supported12.vulkanMemoryModelDeviceScope,
+        .timelineSemaphore = optional(supported12.timelineSemaphore, "timelineSemaphore"),
+        .bufferDeviceAddress = required(supported12.bufferDeviceAddress, "bufferDeviceAddress"),
+        .vulkanMemoryModel = optional(supported12.vulkanMemoryModel, "vulkanMemoryModel"),
+        .vulkanMemoryModelDeviceScope =
+            optional(supported12.vulkanMemoryModelDeviceScope, "vulkanMemoryModelDeviceScope"),
     };
 
     VkPhysicalDeviceVulkan13Features vk13Features = {
         .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES,
         .pNext = &vk12Features,
-        .shaderDemoteToHelperInvocation = supported13.shaderDemoteToHelperInvocation,
-        .synchronization2 = supported13.synchronization2,
-        .dynamicRendering = supported13.dynamicRendering,
+        .shaderDemoteToHelperInvocation =
+            optional(supported13.shaderDemoteToHelperInvocation, "shaderDemoteToHelperInvocation"),
+        .synchronization2 = required(supported13.synchronization2, "synchronization2"),
+        .dynamicRendering = required(supported13.dynamicRendering, "dynamicRendering"),
     };
 
     VkPhysicalDeviceVulkan14Features vk14Features = {
         .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_4_FEATURES,
         .pNext = &vk13Features,
-        .dynamicRenderingLocalRead = supported14.dynamicRenderingLocalRead,
-        .pushDescriptor = supported14.pushDescriptor,
+        .dynamicRenderingLocalRead = optional(supported14.dynamicRenderingLocalRead, "dynamicRenderingLocalRead"),
+        .pushDescriptor = required(supported14.pushDescriptor, "pushDescriptor"),
     };
 
     features2.pNext = &vk14Features;
+
+    // Features passed in by the caller replace the default ones, so only report on the defaults when they are used
+    if (!pFeatures) {
+        auto join = [](const std::vector<const char*>& names) {
+            std::string joined;
+            for (const char* name : names) {
+                joined += joined.empty() ? name : std::string(", ") + name;
+            }
+            return joined;
+        };
+
+        if (!missingRequired.empty()) {
+            Log::Error("The chosen physical device does not support the required features: {}", join(missingRequired));
+            return;
+        }
+
+        if (!missingOptional.empty()) {
+            Log::Warning("The chosen physical device does not support these optional features, which are left "
+                         "disabled: {}",
+                         join(missingOptional));
+        }
+    }
 
     VkDeviceCreateInfo ci = {
         .sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO,
