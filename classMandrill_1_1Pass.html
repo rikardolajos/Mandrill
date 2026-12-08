@@ -30,7 +30,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="icon.png"/></td>
   <td id="projectalign">
-   <div id="projectname">Mandrill<span id="projectnumber">&#160;1.0.0-11-gfdef42a</span>
+   <div id="projectname">Mandrill<span id="projectnumber">&#160;1.0.0-14-g4479cdc</span>
    </div>
   </td>
  </tr>
@@ -118,8 +118,8 @@ MANDRILL_API&#160;</td><td class="memItemRight" valign="bottom"><b>~Pass</b> ()<
 <tr class="memdesc:a48c95cea23e10100f32d83e4177bbea5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Transition an image for blitting. Call after <a class="el" href="#a9a45a4f8bfe284b1e9f7551b07ec6b0d" title="End a pass.">end()</a> and before Swapchain::present(..., pImage) in an explicit pass.  <br /></td></tr>
 <tr class="memitem:a8be4ac8ecf86d0998d8b7e8eda150381" id="r_a8be4ac8ecf86d0998d8b7e8eda150381"><td class="memItemLeft" align="right" valign="top">MANDRILL_API void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8be4ac8ecf86d0998d8b7e8eda150381">begin</a> (VkCommandBuffer cmd)</td></tr>
 <tr class="memdesc:a8be4ac8ecf86d0998d8b7e8eda150381"><td class="mdescLeft">&#160;</td><td class="mdescRight">Begin a pass without clearing the color attachments.  <br /></td></tr>
-<tr class="memitem:a1167b1bdae6989948f00d6ad1878195c" id="r_a1167b1bdae6989948f00d6ad1878195c"><td class="memItemLeft" align="right" valign="top">MANDRILL_API void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1167b1bdae6989948f00d6ad1878195c">begin</a> (VkCommandBuffer cmd, glm::vec4 clearColor, VkClearDepthStencilValue clearDepthStencil={.depth=1.0f,.stencil=0}, VkAttachmentLoadOp loadOp=VK_ATTACHMENT_LOAD_OP_CLEAR, VkAttachmentLoadOp loadOpDepth=VK_ATTACHMENT_LOAD_OP_CLEAR)</td></tr>
-<tr class="memdesc:a1167b1bdae6989948f00d6ad1878195c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Begin a pass with same clearing of the color attachments.  <br /></td></tr>
+<tr class="memitem:aca56d83db10549ef6f69dc7decc792c6" id="r_aca56d83db10549ef6f69dc7decc792c6"><td class="memItemLeft" align="right" valign="top">MANDRILL_API void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aca56d83db10549ef6f69dc7decc792c6">begin</a> (VkCommandBuffer cmd, glm::vec4 clearColor, VkClearDepthStencilValue clearDepthStencil={.depth=1.0f,.stencil=0}, VkAttachmentLoadOp loadOpColor=VK_ATTACHMENT_LOAD_OP_CLEAR, VkAttachmentLoadOp loadOpDepth=VK_ATTACHMENT_LOAD_OP_CLEAR)</td></tr>
+<tr class="memdesc:aca56d83db10549ef6f69dc7decc792c6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Begin a pass with same clearing of the color attachments.  <br /></td></tr>
 <tr class="memitem:ac9faaa61feb8f6f1e57b266679482595" id="r_ac9faaa61feb8f6f1e57b266679482595"><td class="memItemLeft" align="right" valign="top">MANDRILL_API void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac9faaa61feb8f6f1e57b266679482595">begin</a> (VkCommandBuffer cmd, std::vector&lt; glm::vec4 &gt; clearColors, VkClearDepthStencilValue clearDepthStencil={.depth=1.0f,.stencil=0}, VkAttachmentLoadOp loadOpColor=VK_ATTACHMENT_LOAD_OP_CLEAR, VkAttachmentLoadOp loadOpDepth=VK_ATTACHMENT_LOAD_OP_CLEAR)</td></tr>
 <tr class="memdesc:ac9faaa61feb8f6f1e57b266679482595"><td class="mdescLeft">&#160;</td><td class="mdescRight">Begin a pass with explicit clearing of the color attachments.  <br /></td></tr>
 <tr class="memitem:a35d3d1b54c44df4495e12002e4ac6f54" id="r_a35d3d1b54c44df4495e12002e4ac6f54"><td class="memItemLeft" align="right" valign="top">MANDRILL_API void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a35d3d1b54c44df4495e12002e4ac6f54">begin</a> (VkCommandBuffer cmd, ptr&lt; <a class="el" href="classMandrill_1_1Image.html">Image</a> &gt; pImage)</td></tr>
@@ -310,8 +310,8 @@ MANDRILL_API&#160;</td><td class="memItemRight" valign="bottom"><b>~Pass</b> ()<
 
 </div>
 </div>
-<a id="a1167b1bdae6989948f00d6ad1878195c" name="a1167b1bdae6989948f00d6ad1878195c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1167b1bdae6989948f00d6ad1878195c">&#9670;&#160;</a></span>begin() <span class="overload">[2/4]</span></h2>
+<a id="aca56d83db10549ef6f69dc7decc792c6" name="aca56d83db10549ef6f69dc7decc792c6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aca56d83db10549ef6f69dc7decc792c6">&#9670;&#160;</a></span>begin() <span class="overload">[2/4]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -334,7 +334,7 @@ MANDRILL_API&#160;</td><td class="memItemRight" valign="bottom"><b>~Pass</b> ()<
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">VkAttachmentLoadOp</td>          <td class="paramname"><span class="paramname"><em>loadOp</em></span><span class="paramdefsep"> = </span><span class="paramdefval">VK_ATTACHMENT_LOAD_OP_CLEAR</span>, </td>
+          <td class="paramtype">VkAttachmentLoadOp</td>          <td class="paramname"><span class="paramname"><em>loadOpColor</em></span><span class="paramdefsep"> = </span><span class="paramdefval">VK_ATTACHMENT_LOAD_OP_CLEAR</span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -426,7 +426,7 @@ MANDRILL_API&#160;</td><td class="memItemRight" valign="bottom"><b>~Pass</b> ()<
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">cmd</td><td>Command buffer</td></tr>
-    <tr><td class="paramname">clearColor</td><td>Clearing value for color</td></tr>
+    <tr><td class="paramname">clearColors</td><td>Clearing values for color, one per color attachment</td></tr>
     <tr><td class="paramname">clearDepthStencil</td><td>Clearing value for depth and stencil</td></tr>
     <tr><td class="paramname">loadOpColor</td><td>Load operation for color attachments</td></tr>
     <tr><td class="paramname">loadOpDepth</td><td>Load operation for depth attachments</td></tr>
