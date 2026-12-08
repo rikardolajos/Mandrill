@@ -24,7 +24,7 @@ If you cloned the repo but forgot to initialize the submodules, use:
 
 	git submodule update --init --recursive
 
-This project uses CMake to generate project files, and has been tested on Windows with Visual Studio and on Linux with Make.
+This project uses CMake to generate project files, and has been tested on Windows with Visual Studio, on Linux with Make and on macOS.
 
 ### Windows
 
@@ -54,6 +54,13 @@ To run the project, change to the binary output folder and run a executable file
 
 	cd bin
 	./SampleApp.bin
+
+### macOS
+Build with the CMake command line interface, exactly as described for Linux above. The [Vulkan SDK](https://vulkan.lunarg.com/sdk/home) must be installed, as on the other platforms.
+
+Mandrill needs a Vulkan 1.4 driver, and has been tested on macOS with the KosmicKrisp driver.
+Mandrill does not enable the portability enumeration that MoltenVK, the driver otherwise bundled with the Vulkan SDK, needs in order to be listed, so MoltenVK devices will not show up.
+Apple GPUs support neither geometry shaders nor wide lines, so those features are left disabled on macOS.
 
 ## Setting up a new project with Mandrill as submodule
 

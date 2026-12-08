@@ -1,4 +1,4 @@
-target_sources(Mandrill PUBLIC
+target_sources(Mandrill PRIVATE
 	"imconfig.h"
 	"imgui.cpp"
 	"imgui.h"
