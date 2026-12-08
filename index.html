@@ -30,7 +30,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="icon.png"/></td>
   <td id="projectalign">
-   <div id="projectname">Mandrill<span id="projectnumber">&#160;1.0.0-16-g2335b3e</span>
+   <div id="projectname">Mandrill<span id="projectnumber">&#160;1.0.0-21-gc663599</span>
    </div>
   </td>
  </tr>
@@ -106,7 +106,7 @@ API Reference</h1>
 Build</h1>
 <p>Clone the repo, and make sure to also initialize the submodules: </p><pre class="fragment">git clone --recurse-submodules https://github.com/rikardolajos/Mandrill.git
 </pre><p>If you cloned the repo but forgot to initialize the submodules, use: </p><pre class="fragment">git submodule update --init --recursive
-</pre><p>This project uses CMake to generate project files, and has been tested on Windows with Visual Studio and on Linux with Make.</p>
+</pre><p>This project uses CMake to generate project files, and has been tested on Windows with Visual Studio, on Linux with Make and on macOS.</p>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
 Windows</h2>
 <p>Use Visual Studio's internal CMake support for setting up the project: after cloning the git repo as instructed above, start Visual studio and pick <span class="tt">Open a local folder</span> and pick the folder where the repo was cloned to. Compile all targets with <span class="tt">Ctrl + Shift + B</span>, and use the dropdown menu with the green triangle to run a compiled application.</p>
@@ -119,7 +119,11 @@ cmake ..
 </pre><p>To build and compile the project use: </p><pre class="fragment">cmake --build .
 </pre><p>To run the project, change to the binary output folder and run a executable file: </p><pre class="fragment">cd bin
 ./SampleApp.bin
-</pre><h1 class="doxsection"><a class="anchor" id="autotoc_md5"></a>
+</pre><h2 class="doxsection"><a class="anchor" id="autotoc_md5"></a>
+macOS</h2>
+<p>Build with the CMake command line interface, exactly as described for Linux above. The <a href="https://vulkan.lunarg.com/sdk/home">Vulkan SDK</a> must be installed, as on the other platforms.</p>
+<p>Mandrill needs a Vulkan 1.4 driver, and has been tested on macOS with the KosmicKrisp driver. Mandrill does not enable the portability enumeration that MoltenVK, the driver otherwise bundled with the Vulkan SDK, needs in order to be listed, so MoltenVK devices will not show up. Apple GPUs support neither geometry shaders nor wide lines, so those features are left disabled on macOS.</p>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md6"></a>
 Setting up a new project with Mandrill as submodule</h1>
 <p>To setup a new repository that uses Mandrill, follow these steps. Create a new folder and initialize git in it: </p><pre class="fragment">mkdir Example
 cd Example
@@ -168,35 +172,35 @@ shaderDesc.emplace_back("SampleApp/FragmentShader.frag", "main", VK_SHADER_STAGE
 </pre><p>To: </p><pre class="fragment">shaderDesc.emplace_back("Example/VertexShader.vert", "main", VK_SHADER_STAGE_VERTEX_BIT);
 shaderDesc.emplace_back("Example/FragmentShader.frag", "main", VK_SHADER_STAGE_FRAGMENT_BIT);
 </pre><p>Then follow the build instructions above (from after the submodules are initialized).</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md6"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md7"></a>
 Apps</h1>
 <p>The applications provided in this repository can be found in the <span class="tt">app</span> folder, and showcase different ways of using Mandrill.</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md7"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md8"></a>
 SampleApp</h2>
 <p>This is a minimal app, with rendering of a single textured billboard. Custom vertex and index buffers are used to draw the mesh, and the Mandrill descriptor abstraction is used.</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md8"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md9"></a>
 HeadlessSample</h2>
 <p>This is SampleApp rendered without a window. Passing <span class="tt">nullptr</span> instead of a window to <span class="tt">Device</span> gives a headless device: no surface is created, the swapchain extension is left out and GLFW is never initialized, so the app runs where no display is available. Since there is nothing to present to, the app does not inherit <span class="tt">App</span> at all – it owns its own render loop built on <span class="tt">Helpers::cmdBegin()</span> and <span class="tt">Helpers::cmdEnd()</span>, and the resolution and format come from the <span class="tt">Pass</span> rather than from a swapchain. The last frame is written to <span class="tt">HeadlessSample.png</span> with <span class="tt">Image::saveToPNG()</span>, which is what takes the place of the screenshots <span class="tt">App</span> grabs from the swapchain. Resolution and frame count can be given on the command line: </p><pre class="fragment">./HeadlessSample.bin 1920 1080 120
 </pre><p>(On Windows, run <span class="tt">HeadlessSample.exe</span> instead.)</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md9"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md10"></a>
 SceneViewer</h2>
 <p>The scene viewer uses the <span class="tt">Scene.cpp</span> scene abstraction that allows for loading meshes from Wavefront OBJ files. To upload the scene from host (CPU) to device (GPU), the scene has to be compiled and synced to device. See the <span class="tt">loadScene()</span> function and the <span class="tt"><a class="el" href="Scene_8h_source.html">Scene.h</a></span> documentation for proper use. The scene has a predetermined set of descritors that are used for rendering materials and so on.</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md10"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md11"></a>
 SDF</h2>
 <p>This application implements a basic signed distance field (SDF) renderer. Rendering is done using a fullscreen triangle pair, and the SDF is sampled in the fragment shader.</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md11"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md12"></a>
 ComputeParticles</h2>
 <p>This application shows how to use a compute shader with the <span class="tt">ComputePipeline.cpp</span> abstraction. A compute shader advances a particle simulation in a storage buffer, and a graphics pipeline then draws the same buffer as additively blended point sprites, reading the positions by vertex index instead of through a vertex buffer. The particle state never leaves the device after it has been seeded, so the buffer is shared between the two pipelines and ordered with buffer barriers rather than copied per frame.</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md12"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md13"></a>
 NeuralNetwork</h2>
 <p>This application evaluates a small multi-layer perceptron per pixel with cooperative vector instructions (<span class="tt">VK_NV_cooperative_vector</span>), using the <span class="tt">MLP.cpp</span> abstraction. The network is a neural image field: it was trained to map a 2D coordinate to a colour, so running it over a fullscreen triangle reproduces the image it was fitted to, and the app can show it next to the original. <span class="tt">MLP.cpp</span> reads the weights from file, converts them to the layout the hardware infers from, and describes the shape of the network to the shader through specialization constants, so the shader does not have to be changed when the network is. Train a network with <span class="tt">python app/NeuralNetwork/train.py</span>, which needs PyTorch, NumPy and Pillow. <b>(Requires a device with cooperative vector support.)</b></p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md13"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md14"></a>
 RayTracer</h2>
 <p>Mandrill abstracts some of the ray tracing handling as well (pipeline, shader binding table, and acceleration structure creation). This ray tracer app shows how this functionality can be used.</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md14"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md15"></a>
 VolumeViewer</h2>
 <p>This application implements a path tracer for rendering of volumetric entities. <b>(Requires OpenVDB, see below.)</b></p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md15"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md16"></a>
 OpenVDB</h1>
 <p>Mandrill supports the use of VDB files. For this to work, OpenVDB has to be available on your system so that CMake can find it during project generation. If it is not found, a warning message will be given and the use of <span class="tt">Texture3D</span> will not be available. See <span class="tt">app/VolumeViewer</span> for an example of loading a volume from a VDB file and then rendering it with ray marching.</p>
 <p>On Windows, the easiest way of setting up OpenVDB for Mandrill, is to use <a href="https://github.com/microsoft/vcpkg">vcpkg</a>: </p><pre class="fragment">vcpkg install openvdb

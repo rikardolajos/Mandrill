@@ -28,20 +28,21 @@ var NAVTREE =
     [ "API Reference", "index.html#autotoc_md1", null ],
     [ "Build", "index.html#autotoc_md2", [
       [ "Windows", "index.html#autotoc_md3", null ],
-      [ "Linux", "index.html#autotoc_md4", null ]
+      [ "Linux", "index.html#autotoc_md4", null ],
+      [ "macOS", "index.html#autotoc_md5", null ]
     ] ],
-    [ "Setting up a new project with Mandrill as submodule", "index.html#autotoc_md5", null ],
-    [ "Apps", "index.html#autotoc_md6", [
-      [ "SampleApp", "index.html#autotoc_md7", null ],
-      [ "HeadlessSample", "index.html#autotoc_md8", null ],
-      [ "SceneViewer", "index.html#autotoc_md9", null ],
-      [ "SDF", "index.html#autotoc_md10", null ],
-      [ "ComputeParticles", "index.html#autotoc_md11", null ],
-      [ "NeuralNetwork", "index.html#autotoc_md12", null ],
-      [ "RayTracer", "index.html#autotoc_md13", null ],
-      [ "VolumeViewer", "index.html#autotoc_md14", null ]
+    [ "Setting up a new project with Mandrill as submodule", "index.html#autotoc_md6", null ],
+    [ "Apps", "index.html#autotoc_md7", [
+      [ "SampleApp", "index.html#autotoc_md8", null ],
+      [ "HeadlessSample", "index.html#autotoc_md9", null ],
+      [ "SceneViewer", "index.html#autotoc_md10", null ],
+      [ "SDF", "index.html#autotoc_md11", null ],
+      [ "ComputeParticles", "index.html#autotoc_md12", null ],
+      [ "NeuralNetwork", "index.html#autotoc_md13", null ],
+      [ "RayTracer", "index.html#autotoc_md14", null ],
+      [ "VolumeViewer", "index.html#autotoc_md15", null ]
     ] ],
-    [ "OpenVDB", "index.html#autotoc_md15", null ],
+    [ "OpenVDB", "index.html#autotoc_md16", null ],
     [ "Namespaces", "namespaces.html", [
       [ "Namespace List", "namespaces.html", "namespaces_dup" ],
       [ "Namespace Members", "namespacemembers.html", [
