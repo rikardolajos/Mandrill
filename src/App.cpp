@@ -392,7 +392,7 @@ void App::baseGUI(ptr<Device> pDevice, ptr<Swapchain> pSwapchain, std::vector<pt
             ImGui::Text("\tArrow keys: Pan");
             ImGui::Text("\tPeriod: Zoom in");
             ImGui::Text("\tComma: Zoom out");
-            ImGui::Text("\Backspace: Reset zoom");
+            ImGui::Text("\tBackspace: Reset zoom");
             ImGui::Text("\tShift: Speed up movement");
             ImGui::Text("\tCtrl: Slow down movement");
             ImGui::Text("\tLeft mouse button: Click and drag to pan");
