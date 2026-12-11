@@ -19,6 +19,15 @@ set(MANDRILL_VERSION_FALLBACK "1.0.0")
 include(${CMAKE_CURRENT_LIST_DIR}/cmake/MandrillVersion.cmake)
 mandrill_version(${CMAKE_CURRENT_LIST_DIR} MANDRILL_VERSION MANDRILL_VERSION_STRING)
 
+# Use vcpkg if it is installed and no other toolchain was chosen, so optional dependencies such as OpenVDB are found
+# automatically. This only has an effect when Mandrill is the top-level project, as the toolchain has to be set before
+# the first call to project().
+if (NOT DEFINED CMAKE_TOOLCHAIN_FILE AND DEFINED ENV{VCPKG_ROOT}
+    AND EXISTS "$ENV{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake")
+    set(CMAKE_TOOLCHAIN_FILE "$ENV{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake" CACHE FILEPATH "")
+    message(STATUS "Using vcpkg toolchain from VCPKG_ROOT: ${CMAKE_TOOLCHAIN_FILE}")
+endif()
+
 project("Mandrill" VERSION ${MANDRILL_VERSION})
 
 message(STATUS "Mandrill version: ${MANDRILL_VERSION_STRING}")

@@ -14,6 +14,37 @@ Image loading is provided through [stb](https://github.com/nothings/stb).
 
 The Mandrill API reference is available on the GitHub Pages site: [Mandrill API](https://rikardolajos.github.io/Mandrill/)
 
+## Requirements
+
+To build Mandrill you need:
+
+- [Git](https://git-scm.com/), to clone the repo and its submodules.
+- [CMake](https://cmake.org/) 3.24 or newer.
+- A C++20 compiler. Mandrill is built with MSVC (Visual Studio 2022) on Windows, GCC on Linux and AppleClang on macOS.
+- The [Vulkan SDK](https://vulkan.lunarg.com/sdk/home), version 1.4 or newer. Mandrill compiles shaders with `glslc` and links against `shaderc_combined`, both of which come with the SDK.
+- An internet connection when CMake configures the project for the first time, as the sample resources (models and textures) are downloaded then.
+
+To run Mandrill you need a GPU with a Vulkan 1.4 driver that supports `bufferDeviceAddress`, `synchronization2`, `dynamicRendering` and `pushDescriptor`.
+Ray tracing (`VK_KHR_acceleration_structure` and `VK_KHR_ray_tracing_pipeline`) is optional, and is only needed by the ray tracing apps.
+
+### Windows
+
+When installing the Vulkan SDK, also select the **Shader Toolchain Debug Symbols - 64-bit** component.
+Debug builds link against the debug version of the shader libraries (`shaderc_combinedd.lib`), which is only installed with that component, so without it only Release builds will link.
+If the SDK is already installed, add the component by running the SDK's `maintenancetool.exe` (found in the SDK folder, e.g. `C:\VulkanSDK\<version>`).
+
+### Linux
+
+GLFW needs the X11 and Wayland development packages. On Debian and Ubuntu:
+
+	sudo apt install libwayland-dev libxkbcommon-dev xorg-dev
+
+### Optional
+
+- [OpenVDB](https://www.openvdb.org/), for loading volumes (see [OpenVDB](#openvdb) below).
+- [Doxygen](https://www.doxygen.nl/), for building the API documentation locally.
+- Python with PyTorch, NumPy and Pillow, for training networks for the NeuralNetwork app.
+
 ## Build
 
 Clone the repo, and make sure to also initialize the submodules:
@@ -142,6 +173,7 @@ To:
 	shaderDesc.emplace_back("Example/FragmentShader.frag", "main", VK_SHADER_STAGE_FRAGMENT_BIT);
 
 Then follow the build instructions above (from after the submodules are initialized).
+To use OpenVDB installed with vcpkg, your project also has to set the vcpkg toolchain, see [OpenVDB](#openvdb) below.
 
 ## Apps
 
@@ -210,3 +242,14 @@ See `app/VolumeViewer` for an example of loading a volume from a VDB file and th
 On Windows, the easiest way of setting up OpenVDB for Mandrill, is to use [vcpkg](https://github.com/microsoft/vcpkg):
 
 	vcpkg install openvdb
+
+If the `VCPKG_ROOT` environment variable points to your vcpkg installation, Mandrill uses the vcpkg toolchain automatically and OpenVDB is found.
+To use another toolchain, pass `-DCMAKE_TOOLCHAIN_FILE=<path>` when configuring, and Mandrill will leave it as is.
+The toolchain is only picked the first time a build folder is configured, so after installing vcpkg or OpenVDB, delete the CMake cache (or the build folder) and configure again.
+
+When Mandrill is used as a submodule, the toolchain has to be chosen by your own project, since it must be set before your `project()` call.
+Either pass `-DCMAKE_TOOLCHAIN_FILE=<path to vcpkg>/scripts/buildsystems/vcpkg.cmake` when configuring, or set it at the top of your `CMakeLists.txt`, before `project()`:
+
+	if (NOT DEFINED CMAKE_TOOLCHAIN_FILE AND DEFINED ENV{VCPKG_ROOT})
+	    set(CMAKE_TOOLCHAIN_FILE "$ENV{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake" CACHE FILEPATH "")
+	endif()
