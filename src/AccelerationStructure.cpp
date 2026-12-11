@@ -13,6 +13,11 @@ AccelerationStructure::AccelerationStructure(ptr<Device> pDevice, std::weak_ptr<
                                              VkBuildAccelerationStructureFlagsKHR flags)
     : mpDevice(pDevice), mwpScene(wpScene), mTLAS(nullptr)
 {
+    if (!mpDevice->supportsRayTracing()) {
+        Log::Error("Device does not support ray tracing");
+        return;
+    }
+
     ptr<Scene> pScene = mwpScene.lock();
     if (!pScene) {
         Log::Error("Scene not valid for acceleration structure");
