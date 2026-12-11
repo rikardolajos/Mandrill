@@ -108,11 +108,18 @@ void Camera::update(GLFWwindow* pWindow, float delta, glm::vec2 cursorDelta, uin
     if (glfwGetKey(pWindow, GLFW_KEY_PERIOD) == GLFW_PRESS) {
         mFov -= speedFactor * zoomSpeed * delta;
         mFov = std::clamp(mFov, minZoom, maxZoom);
+        updateProjectionMatrix();
     }
 
     if (glfwGetKey(pWindow, GLFW_KEY_COMMA) == GLFW_PRESS) {
         mFov += speedFactor * zoomSpeed * delta;
         mFov = std::clamp(mFov, minZoom, maxZoom);
+        updateProjectionMatrix();
+    }
+
+    if (glfwGetKey(pWindow, GLFW_KEY_BACKSPACE) == GLFW_PRESS) {
+        mFov = mLatestSetFov;
+        updateProjectionMatrix();
     }
 
     // Mouse control

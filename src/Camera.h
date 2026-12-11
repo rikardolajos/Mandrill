@@ -180,6 +180,7 @@ namespace Mandrill
         MANDRILL_API void setFov(float fov)
         {
             mFov = fov;
+            mLatestSetFov = mFov;
             updateProjectionMatrix();
         }
 
@@ -257,6 +258,7 @@ namespace Mandrill
         float mAspectRatio;
         float mNear, mFar;
         float mFov;
+        float mLatestSetFov;
         float mOrthoSize;
         CameraProjection mProjectionType = CAMERA_PROJECTION_PERSPECTIVE;
         glm::mat4 mProjection;
