@@ -370,9 +370,10 @@ void App::baseGUI(ptr<Device> pDevice, ptr<Swapchain> pSwapchain, std::vector<pt
         ImGuiWindowFlags flags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove |
                                  ImGuiWindowFlags_NoBackground | ImGuiWindowFlags_NoInputs;
         ImGui::SetNextWindowPos(ImVec2(10.0f, 30.0f), ImGuiCond_Appearing);
+        ImGui::SetNextWindowSize(ImVec2(mWidth, mHeight), ImGuiCond_Appearing);
         if (ImGui::Begin("Frame rate", &mShowFrameRate, flags)) {
             ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(255, 255, 255, 255));
-            ImGui::Text("Frametime: %.2f ms", mDeltaSmooth * 1000.0f);
+            ImGui::Text("Frame time: %.2f ms", mDeltaSmooth * 1000.0f);
             ImGui::Text("FPS: %.2f", 1.0f / mDeltaSmooth);
             ImGui::PopStyleColor();
         }
