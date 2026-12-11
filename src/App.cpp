@@ -381,22 +381,51 @@ void App::baseGUI(ptr<Device> pDevice, ptr<Swapchain> pSwapchain, std::vector<pt
     }
 
     if (mShowHelp) {
-        if (ImGui::Begin("Help", &mShowHelp)) {
-            ImGui::Text("Camera movement:");
-            ImGui::Text("\tW: Move forward");
-            ImGui::Text("\tS: Move backward");
-            ImGui::Text("\tA: Move left");
-            ImGui::Text("\tD: Move right");
-            ImGui::Text("\tE: Move up");
-            ImGui::Text("\tQ: Move down");
-            ImGui::Text("\tArrow keys: Pan");
-            ImGui::Text("\tPeriod: Zoom in");
-            ImGui::Text("\tComma: Zoom out");
-            ImGui::Text("\tBackspace: Reset zoom");
-            ImGui::Text("\tShift: Speed up movement");
-            ImGui::Text("\tCtrl: Slow down movement");
-            ImGui::Text("\tLeft mouse button: Click and drag to pan");
-            ImGui::Text("\tRight mouse button: Capture/release mouse for panning");
+        std::vector<std::pair<std::string, std::string>> appControls = {
+            {"ESC / Alt + F4", "Exit"},
+            {"F1", "Show controls"},
+            {"F2", "Hide menu"},
+            {"F3", "Toggle frame rate"},
+            {"F11", "Toggle full screen"},
+            {"F12", "Take screenshot"},
+            {"V", "Toggle vertical sync"},
+            {"R", "Recompile shaders"},
+        };
+
+        std::vector<std::pair<std::string, std::string>> cameraControls = {
+            {"W", "Move forward"},
+            {"S", "Move backward"},
+            {"A", "Move left"},
+            {"D", "Move right"},
+            {"E", "Move up"},
+            {"Q", "Move down"},
+            {"Arrow keys", "Pan"},
+            {"Period", "Zoom in"},
+            {"Comma", "Zoom out"},
+            {"Backspace", "Reset zoom"},
+            {"Shift", "Speed up movement"},
+            {"Ctrl", "Slow down movement"},
+            {"Left mouse button", "Click and drag to pan"},
+            {"Right mouse button", "Capture/release mouse for panning"},
+        };
+
+        auto drawTable = [](std::string header, std::vector<std::pair<std::string, std::string>> entries) {
+            ImGui::SeparatorText(header.c_str());
+            if (ImGui::BeginTable("", 2)) {
+                for (int row = 0; row < entries.size(); row++) {
+                    ImGui::TableNextRow();
+                    ImGui::TableSetColumnIndex(0);
+                    ImGui::Text(entries[row].first.c_str());
+                    ImGui::TableSetColumnIndex(1);
+                    ImGui::Text(entries[row].second.c_str());
+                }
+            }
+            ImGui::EndTable();
+            };
+
+        if (ImGui::Begin("Help: Controls", &mShowHelp)) {
+            drawTable("App", appControls);
+            drawTable("Camera", cameraControls);
         }
         ImGui::End();
     }
