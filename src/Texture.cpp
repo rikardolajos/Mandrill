@@ -32,8 +32,7 @@ Texture::Texture(ptr<Device> pDevice, TextureType type, VkFormat format, const s
         std::string pathStr = fullPath.string();
         int width, height, channels;
 
-        // A floating-point target format selects the floating-point loader, which preserves the full dynamic range of
-        // HDR files and converts LDR files from sRGB to linear
+        // Float formats keep the range of HDR files and convert LDR files to linear
         const bool halfFloat = format == VK_FORMAT_R16G16B16A16_SFLOAT;
         const bool fullFloat = format == VK_FORMAT_R32G32B32A32_SFLOAT;
 
@@ -47,8 +46,7 @@ Texture::Texture(ptr<Device> pDevice, TextureType type, VkFormat format, const s
             }
 
             if (halfFloat) {
-                // Bright pixels such as suns can exceed the half-float range, and the resulting infinities would
-                // propagate through any renderer that accumulates them
+                // Clamp to the half-float range to avoid infinities
                 std::vector<uint16_t> halfData(static_cast<size_t>(width) * height * channels);
                 for (size_t i = 0; i < halfData.size(); i++) {
                     halfData[i] = glm::packHalf1x16(std::min(pData[i], 65504.0f));
@@ -172,8 +170,7 @@ void Texture::create(TextureType type, VkFormat format, const void* pData, uint3
         mipLevels = static_cast<uint32_t>(std::floor(log2(std::max(width, height))) + 1);
     }
 
-    // The extent alone is ambiguous for small textures, so the requested texture type decides the image type. A
-    // 1 x 1 2D texture is a common placeholder and would otherwise be created as a 1D image.
+    // Use the texture type, since a 1x1 2D texture would otherwise become a 1D image
     VkImageType imageType = VK_IMAGE_TYPE_2D;
     if (type == TextureType::Texture1D) {
         imageType = VK_IMAGE_TYPE_1D;

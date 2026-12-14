@@ -85,8 +85,7 @@ void Swapchain::recreate()
 {
     Log::Debug("Recreating swapchain");
 
-    // Handle minimization. Only wait for events while there is no framebuffer: waiting unconditionally blocks a
-    // recreate that no input event triggered (a vsync change made by the app itself) until the next event arrives.
+    // Handle minimization, only waiting for events while there is no framebuffer
     int width = 0;
     int height = 0;
     glfwGetFramebufferSize(mpDevice->getWindow(), &width, &height);
@@ -136,9 +135,7 @@ MANDRILL_API void Swapchain::waitForFence()
 
 VkCommandBuffer Swapchain::acquireNextImage()
 {
-    // An out of date swapchain acquires no image and signals no semaphore, so it has to be recreated and the acquire
-    // retried before a frame can be recorded. The fresh swapchain can be out of date in turn (while the window is
-    // being dragged, say), but give up rather than spin forever if it never settles.
+    // Recreate the swapchain and retry while it is out of date, but give up after a few attempts
     const uint32_t maxAttempts = 8;
     uint32_t attempt = 0;
     for (; attempt < maxAttempts; attempt++) {
@@ -156,7 +153,7 @@ VkCommandBuffer Swapchain::acquireNextImage()
             Log::Error("Failed to acquire next swapchain image");
         }
 
-        // Reset only once a frame is actually going to be submitted to signal the fence again
+        // Reset only when a frame is going to be submitted
         Check::Vk(vkResetFences(mpDevice->getDevice(), 1, &mInFlightFences[mInFlightIndex]));
         break;
     }
@@ -275,9 +272,7 @@ void Swapchain::present(VkCommandBuffer cmd, ptr<Image> pImage)
     mPreviousInFlightIndex = mInFlightIndex;
     mInFlightIndex = (mInFlightIndex + 1) % count(mInFlightFences);
 
-    // Everything that picks a per-frame resource without being told which frame follows the device, so it has to be
-    // moved on together with the swapchain. This is the only place the index advances, which is what makes it safe to
-    // read at any point during an application's update and render.
+    // This is the only place where the device's frame in flight index advances
     mpDevice->setFrameInFlightIndex(mInFlightIndex);
 }
 

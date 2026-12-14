@@ -13,7 +13,7 @@ namespace Mandrill
     /// <summary>
     /// Base class for a Mandrill application. This class provides the basic functionality to create a window and
     /// handling user input. This class should be inherited by any application using Mandrill, and all the pure virtual
-    /// functions have to be overriden.
+    /// functions have to be overridden.
     /// </summary>
     class MANDRILL_API App
     {
@@ -62,9 +62,9 @@ namespace Mandrill
         /// <summary>
         /// Render app.
         ///
-        /// This function is called once per <c>run()</c> loop is used to populate the command buffer for rendering.
-        /// Typical use case is to acquire a frame from the swapchain, populate the command buffer and then present the
-        /// to the screen using a render pass.
+        /// This function is called once per <c>run()</c> loop and is used to populate the command buffer for rendering.
+        /// Typical use case is to acquire a frame from the swapchain, populate the command buffer using a render pass
+        /// and then present the frame to the screen.
         ///
         /// This is an example:
         ///
@@ -124,7 +124,7 @@ namespace Mandrill
         ///
         /// This function will draw a menu bar and allow for basic features like showing framerate and taking
         /// screenshots. The menu also allows for controlling different aspects of the rendering context and
-        /// therefore needs access to the device, swapchain, render pass and pipelines.
+        /// therefore needs access to the device, swapchain and pipelines.
         /// </summary>
         /// <param name="pDevice">Currently active device</param>
         /// <param name="pSwapchain">Swapchain that should be recreated on changes</param>
@@ -136,7 +136,7 @@ namespace Mandrill
         ///
         /// This function will draw a menu bar and allow for basic features like showing framerate and taking
         /// screenshots. The menu also allows for controlling different aspects of the rendering context and
-        /// therefore needs access to the device, swapchain, render pass and pipelines.
+        /// therefore needs access to the device, swapchain and pipelines.
         /// </summary>
         /// <param name="pDevice">Currently active device</param>
         /// <param name="pSwapchain">Swapchain that should be recreated on changes</param>
@@ -158,8 +158,8 @@ namespace Mandrill
         /// <param name="pWindow">The window that received the event</param>
         /// <param name="key">The keyboard key that was pressed or released</param>
         /// <param name="scancode">The system-specific scancode of the key</param>
-        /// <param name="action">`GLFW_PRESS`, `GLFW_RELEASE` or `GLFW_REPEAT`. Future releases may add more
-        /// actions</param> <param name="mods">Bit field describing which modifier keys were held down</param>
+        /// <param name="action">`GLFW_PRESS`, `GLFW_RELEASE` or `GLFW_REPEAT`</param>
+        /// <param name="mods">Bit field describing which modifier keys were held down</param>
         /// <param name="pDevice">Currently active device</param>
         /// <param name="pSwapchain">Swapchain that should be recreated on changes</param>
         /// <param name="pPipeline">Pipeline that should be recreated</param>
@@ -173,8 +173,8 @@ namespace Mandrill
         /// <param name="pWindow">The window that received the event</param>
         /// <param name="key">The keyboard key that was pressed or released</param>
         /// <param name="scancode">The system-specific scancode of the key</param>
-        /// <param name="action">`GLFW_PRESS`, `GLFW_RELEASE` or `GLFW_REPEAT`. Future releases may add more
-        /// actions</param> <param name="mods">Bit field describing which modifier keys were held down</param>
+        /// <param name="action">`GLFW_PRESS`, `GLFW_RELEASE` or `GLFW_REPEAT`</param>
+        /// <param name="mods">Bit field describing which modifier keys were held down</param>
         /// <param name="pDevice">Currently active device</param>
         /// <param name="pSwapchain">Swapchain that should be recreated on changes</param>
         /// <param name="pPipelines">Pipelines that should be recreated</param>
@@ -188,12 +188,12 @@ namespace Mandrill
         /// <param name="pWindow">The window that received the event</param>
         /// <param name="key">The keyboard key that was pressed or released</param>
         /// <param name="scancode">The system-specific scancode of the key</param>
-        /// <param name="action">`GLFW_PRESS`, `GLFW_RELEASE` or `GLFW_REPEAT`. Future releases may add more
-        /// actions</param> <param name="mods">Bit field describing which modifier keys were held down</param>
+        /// <param name="action">`GLFW_PRESS`, `GLFW_RELEASE` or `GLFW_REPEAT`</param>
+        /// <param name="mods">Bit field describing which modifier keys were held down</param>
         virtual void appKeyCallback(GLFWwindow* pWindow, int key, int scancode, int action, int mods) = 0;
 
         /// <summary>
-        /// App cursor position callback function. This will handle track mouse movements and is required for
+        /// App cursor position callback function. This tracks mouse movements and is required for
         /// getCursorDelta() to work. Read more in the GLFW documentation:
         /// https://www.glfw.org/docs/3.3/input_guide.html#input_mouse
         /// </summary>
@@ -204,7 +204,7 @@ namespace Mandrill
 
         /// <summary>
         /// Virtual function for app to override. Just invoke <code>baseCursorPosCallback()</code> to get standard
-        /// keybindings. See <code>baseCursorPosCallback()</code> for more details.
+        /// behavior. See <code>baseCursorPosCallback()</code> for more details.
         /// </summary>
         /// <param name="pWindow">The window that received the event</param>
         /// <param name="xPos">The new cursor x-coordinate, relative to the left edge of the content area.</param>
@@ -213,7 +213,7 @@ namespace Mandrill
 
         /// <summary>
         /// App mouse button callback function. This will handle camera capturing the mouse cursor. Read more in the
-        /// GLFW docutmentation: https://www.glfw.org/docs/3.3/input_guide.html#input_mouse
+        /// GLFW documentation: https://www.glfw.org/docs/3.3/input_guide.html#input_mouse
         /// </summary>
         /// <param name="pWindow">The window that received the event</param>
         /// <param name="button">The mouse button that was pressed or released.</param>
@@ -224,7 +224,7 @@ namespace Mandrill
 
         /// <summary>
         /// Virtual function for app to override. Just invoke <code>baseMouseButtonCallback()</code> to get standard
-        /// keybindings. See <code>baseMouseButtonCallback()</code> for more details.
+        /// behavior. See <code>baseMouseButtonCallback()</code> for more details.
         /// </summary>
         /// <param name="pWindow">The window that received the event</param>
         /// <param name="button">The mouse button that was pressed or released.</param>
@@ -244,7 +244,7 @@ namespace Mandrill
         /// <summary>
         /// Check if keyboard inputs are currently captured by the GUI.
         /// </summary>
-        /// <returns>True of keyboard events are intended for GUI, false otherwise</returns>
+        /// <returns>True if keyboard events are intended for GUI, false otherwise</returns>
         bool keyboardCapturedByGUI() const
         {
             return mKeyboardCapturedByGUI;
@@ -260,22 +260,20 @@ namespace Mandrill
         }
 
         /// <summary>
-        /// GLWF window pointer.
+        /// GLFW window pointer.
         /// </summary>
         GLFWwindow* mpWindow;
 
     protected:
         /// <summary>
-        /// Initial window width in pixels. This does not follow resizing, it is the size the window is restored to
-        /// by resetFramebufferSize() and when leaving fullscreen. For the current size, use the extent of the
-        /// swapchain or the pass.
+        /// Initial window width in pixels, used when resetting the size and leaving fullscreen. Use the swapchain
+        /// extent for the current size.
         /// </summary>
         uint32_t mWidth;
 
         /// <summary>
-        /// Initial window height in pixels. This does not follow resizing, it is the size the window is restored to
-        /// by resetFramebufferSize() and when leaving fullscreen. For the current size, use the extent of the
-        /// swapchain or the pass.
+        /// Initial window height in pixels, used when resetting the size and leaving fullscreen. Use the swapchain
+        /// extent for the current size.
         /// </summary>
         uint32_t mHeight;
 
@@ -298,7 +296,7 @@ namespace Mandrill
         /// <summary>
         /// Initialize ImGUI.
         ///
-        /// Create a ImGUI context for the application and initiate the Vulkan backend for ImGUI.
+        /// Create an ImGUI context for the application and initialize the Vulkan backend for ImGUI.
         /// </summary>
         void initImGUI();
 
@@ -325,7 +323,7 @@ namespace Mandrill
         void resetFramebufferSize();
 
         /// <summary>
-        /// GLFW keyboard callback entry function. This will invoke the app's overriden callback function.
+        /// GLFW keyboard callback entry function. This will invoke the app's overridden callback function.
         /// </summary>
         /// <param name="window"></param>
         /// <param name="key"></param>
@@ -343,7 +341,7 @@ namespace Mandrill
         static void cursorPosCallbackEntry(GLFWwindow* pWindow, double xPos, double yPos);
 
         /// <summary>
-        /// GLFW mouse button callback entry function. This will invoke the app's overridden callback funciton.
+        /// GLFW mouse button callback entry function. This will invoke the app's overridden callback function.
         /// </summary>
         /// <param name="pWindow"></param>
         /// <param name="button"></param>

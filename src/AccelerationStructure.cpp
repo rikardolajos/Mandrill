@@ -296,7 +296,7 @@ void AccelerationStructure::createTLAS(VkBuildAccelerationStructureFlagsKHR flag
         Check::Vk(vkCreateAccelerationStructureKHR(mpDevice->getDevice(), &ci, nullptr, &mTLAS));
     }
 
-    // Create bigger scratch buffer if needed. The same buffer serves both build and update, so take the larger.
+    // Create bigger scratch buffer if needed, large enough for both build and update
     VkDeviceSize scratchSize = std::max(mBuildInfo.size.buildScratchSize, mBuildInfo.size.updateScratchSize);
     if (scratchSize > mpScratch->getSize()) {
         VkBufferUsageFlags usage = mpScratch->getUsage();

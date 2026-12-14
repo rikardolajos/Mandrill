@@ -34,14 +34,13 @@ namespace
         }
     }
 
-    // Aspects an image view of the format covers. A depth-stencil image is viewed as depth only, which is what an
-    // attachment expects.
+    // Depth-stencil images are viewed as depth only
     VkImageAspectFlags viewAspect(VkFormat format)
     {
         return isDepthFormat(format) ? VK_IMAGE_ASPECT_DEPTH_BIT : VK_IMAGE_ASPECT_COLOR_BIT;
     }
 
-    // Aspects a barrier for the format has to cover, which unlike the view is all of them
+    // Barriers cover all aspects of the format
     VkImageAspectFlags barrierAspect(VkFormat format)
     {
         if (!isDepthFormat(format)) {
@@ -82,7 +81,7 @@ namespace
         VkAccessFlags2 access;
     };
 
-    // How an image in a given layout is accessed, which is what a barrier to or from that layout has to synchronize
+    // Access flags for an image in a given layout
     Sync syncOfLayout(VkImageLayout layout)
     {
         switch (layout) {
@@ -103,7 +102,7 @@ namespace
             return {VK_PIPELINE_STAGE_2_BLIT_BIT, VK_ACCESS_2_TRANSFER_WRITE_BIT};
         case VK_IMAGE_LAYOUT_UNDEFINED:
         default:
-            // Nothing to make available, the contents are being discarded
+            // Contents are discarded
             return {VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT, VK_ACCESS_2_NONE};
         }
     }
@@ -163,15 +162,14 @@ void RenderGraph::compile()
 void RenderGraph::execute(VkCommandBuffer cmd)
 {
     if (!mCompiled) {
-        // compile() reported why, no point in repeating it once a frame
+        // compile() has already reported the error
         return;
     }
 
     for (auto passIndex : mPassOrder) {
         const auto& pass = mPasses[passIndex];
 
-        // A barrier is emitted for every resource the pass touches, also when the layout already is the one the pass
-        // needs, since it is the barrier that makes the previous pass's writes visible to this one
+        // Always add a barrier, even without a layout change, to make previous writes visible
         for (const auto& input : pass.inputs) {
             auto& resource = mResources[input];
             transitionResource(cmd, resource, readLayout(resource.usage));
@@ -197,8 +195,7 @@ bool RenderGraph::validate() const
 {
     bool valid = true;
 
-    // Which pass produces a resource is what the whole ordering rests on, so a resource can only have one producer.
-    // Otherwise the order between the two would be whatever order they happened to be added in.
+    // A resource can only be written by one pass, since the pass order is derived from it
     std::unordered_map<std::string, std::string> resourceWriter;
 
     for (const auto& pass : mPasses) {
@@ -240,9 +237,7 @@ bool RenderGraph::validate() const
 
 bool RenderGraph::sortPasses()
 {
-    // Build the dependency graph between passes from how they use the resources. Since a resource has a single
-    // producer, a pass reading it having to run after that producer is the only ordering there is, and the order the
-    // passes were added in does not come into it.
+    // A pass depends on the passes that write the resources it reads
     std::vector<std::vector<uint32_t>> passDependencies(mPasses.size());
 
     std::unordered_map<std::string, uint32_t> resourceWriter;
@@ -263,8 +258,8 @@ bool RenderGraph::sortPasses()
     }
 
     // Depth-first topological sort, which puts a pass after everything it depends on
-    std::vector<bool> visited(mPasses.size(), false); // Nodes that are done and already in the order
-    std::vector<bool> inStack(mPasses.size(), false); // Nodes on the current path, to catch cycles
+    std::vector<bool> visited(mPasses.size(), false); // Passes already in the order
+    std::vector<bool> inStack(mPasses.size(), false); // Passes on the current path, to detect cycles
 
     bool cycle = false;
 
@@ -309,7 +304,7 @@ bool RenderGraph::sortPasses()
 void RenderGraph::createResources()
 {
     for (auto& [name, resource] : mResources) {
-        // Release the old image first, so that a recompile does not hold two sets of resources at once
+        // Release the old image first to not hold both at once
         resource.pImage = nullptr;
 
         resource.pImage =

@@ -12,7 +12,7 @@ namespace
 {
     constexpr float PI = 3.14159265358979323846f;
 
-    // Keeps the density non-zero everywhere, which bounds radiance / pdf in regions where the map is black
+    // Keeps radiance / pdf bounded where the map is black
     constexpr float DENSITY_FLOOR = 1e-4f;
 } // namespace
 
@@ -26,7 +26,7 @@ EnvironmentMap::EnvironmentMap(ptr<Device> pDevice, const std::filesystem::path&
         fullPath = GetExecutablePath() / path;
     }
 
-    // The distribution has to match the orientation of the texture, which Texture loads flipped
+    // Match the texture, which is loaded flipped
     stbi_set_flip_vertically_on_load(1);
 
     std::string pathStr = fullPath.string();
@@ -78,7 +78,7 @@ void EnvironmentMap::createDistribution(const float* pData, uint32_t width, uint
             pRow[i + 1] = pRow[i] + (luminance + DENSITY_FLOOR) * sinTheta / static_cast<float>(width);
         }
 
-        // The density floor guarantees a positive integral, so no division by zero is possible here
+        // The density floor keeps the integral positive
         rowIntegral[j] = pRow[width];
         for (uint32_t i = 1; i <= width; i++) {
             pRow[i] /= rowIntegral[j];

@@ -7,8 +7,7 @@ using namespace Mandrill;
 
 namespace
 {
-    // Which limit the copies have to be aligned to depends on what the buffer is bound as. A buffer that is used as
-    // both takes the stricter of the two.
+    // Alignment for the usage, the stricter of the two if used as both uniform and storage buffer
     VkDeviceSize getRequiredAlignment(ptr<Device> pDevice, VkBufferUsageFlags usage)
     {
         const VkPhysicalDeviceLimits& limits = pDevice->getProperties().physicalDevice.limits;
@@ -33,7 +32,7 @@ DynamicBuffer::DynamicBuffer(ptr<Device> pDevice, VkDeviceSize elementSize, uint
         mElementSize = 1;
     }
 
-    // An empty buffer cannot be allocated, and a scene that has not been filled in yet is a normal state to be in
+    // An empty buffer cannot be allocated, which happens for an empty scene
     if (mElementCount == 0) {
         mElementCount = 1;
     }
@@ -59,8 +58,6 @@ uint32_t DynamicBuffer::resolveIndex(uint32_t index) const
         return index;
     }
 
-    // A buffer that is indexed by something else as well, like a transform that varies per node and per frame, has no
-    // element that the current frame alone points at
     if (!isPerFrame()) {
         Log::Error("DynamicBuffer: The current frame in flight does not address this buffer, which holds {} elements "
                    "and not one per frame in flight. Give the element index explicitly.",

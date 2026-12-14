@@ -73,7 +73,7 @@ void Pipeline::createPipeline()
         VK_DYNAMIC_STATE_CULL_MODE, VK_DYNAMIC_STATE_FRONT_FACE, VK_DYNAMIC_STATE_VIEWPORT,
         VK_DYNAMIC_STATE_SCISSOR,   VK_DYNAMIC_STATE_LINE_WIDTH,
     };
-    // The ones the description asks for on top, each only once: a state listed twice is invalid usage
+    // Add the requested dynamic states, skipping duplicates
     for (VkDynamicState state : mDesc.dynamicStates) {
         if (std::find(dynamicStates.begin(), dynamicStates.end(), state) == dynamicStates.end()) {
             dynamicStates.push_back(state);
@@ -125,8 +125,7 @@ void Pipeline::createPipeline()
         .maxDepthBounds = mDesc.maxDepthBounds,
     };
 
-    // If only one color blend attachment state is provided, use it for all attachments. Otherwise, the number of
-    // states must match the number of color attachments in the pass.
+    // A single color blend attachment state is used for all attachments, otherwise there must be one per attachment
     std::vector<VkPipelineColorBlendAttachmentState> colorBlendAttachmentStates;
     if (count(mDesc.colorBlendAttachmentStates) == 1) {
         for (uint32_t i = 0; i < count(mpPass->getColorAttachments()); i++) {

@@ -7,7 +7,7 @@ using namespace Mandrill;
 
 namespace
 {
-    // Falls back to guessing from the extent, which is ambiguous for images that are one texel tall
+    // Guess from the extent, which is ambiguous for images that are one texel tall
     VkImageType resolveImageType(VkImageType requested, uint32_t height, uint32_t depth)
     {
         if (requested != VK_IMAGE_TYPE_MAX_ENUM) {
@@ -132,8 +132,7 @@ void Image::saveToPNG(const std::filesystem::path& path) const
         return;
     }
 
-    // Blit into a linear host-visible image, which also converts whatever format the image has into the one that is
-    // written to file
+    // Blit into a linear host-visible image, which also converts the format
     auto pStage = make_ptr<Image>(mpDevice, mWidth, mHeight, 1, 1, VK_SAMPLE_COUNT_1_BIT, VK_FORMAT_R8G8B8A8_UNORM,
                                   VK_IMAGE_TILING_LINEAR, VK_IMAGE_USAGE_TRANSFER_DST_BIT,
                                   VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
@@ -180,7 +179,7 @@ void Image::saveToPNG(const std::filesystem::path& path) const
                           VK_PIPELINE_STAGE_2_HOST_BIT, VK_ACCESS_2_HOST_READ_BIT,
                           VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_IMAGE_LAYOUT_GENERAL);
 
-    // This waits for the queue to go idle, so the staged pixels are readable once it returns
+    // Waits for the queue to go idle
     Helpers::cmdEnd(mpDevice, cmd);
 
     if (!stbi_write_png(path.string().c_str(), width, height, 4, pStage->getHostMap(),

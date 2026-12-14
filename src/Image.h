@@ -29,8 +29,8 @@ namespace Mandrill
         /// <param name="tiling">Tiling mode to use</param>
         /// <param name="usage">How the image will be used</param>
         /// <param name="properties">Which memory properties to require</param>
-        /// <param name="type">Image type. Defaults to deriving it from the extent, which cannot tell a 1 x 1 2D
-        /// image from a 1D one, so pass it explicitly when the dimensionality matters</param>
+        /// <param name="type">Image type. Derived from the extent by default, which cannot tell a 1x1 2D image from a
+        /// 1D one</param>
         MANDRILL_API Image(ptr<Device> pDevice, uint32_t width, uint32_t height, uint32_t depth, uint32_t mipLevels,
                            VkSampleCountFlagBits samples, VkFormat format, VkImageTiling tiling,
                            VkImageUsageFlags usage, VkMemoryPropertyFlags properties,
@@ -50,15 +50,15 @@ namespace Mandrill
         /// <param name="usage">How the image will be used</param>
         /// <param name="memory">Allocated memory to use for image</param>
         /// <param name="offset">Where in the allocated memory the image should be stored</param>
-        /// <param name="type">Image type. Defaults to deriving it from the extent, which cannot tell a 1 x 1 2D
-        /// image from a 1D one, so pass it explicitly when the dimensionality matters</param>
+        /// <param name="type">Image type. Derived from the extent by default, which cannot tell a 1x1 2D image from a
+        /// 1D one</param>
         MANDRILL_API Image(ptr<Device> pDevice, uint32_t width, uint32_t height, uint32_t depth, uint32_t mipLevels,
                            VkSampleCountFlagBits samples, VkFormat format, VkImageTiling tiling,
                            VkImageUsageFlags usage, VkDeviceMemory memory, VkDeviceSize offset,
                            VkImageType type = VK_IMAGE_TYPE_MAX_ENUM);
 
         /// <summary>
-        /// Destructor for image
+        /// Destructor for image.
         /// </summary>
         MANDRILL_API ~Image();
 
@@ -66,16 +66,14 @@ namespace Mandrill
         /// Create a default image view for Image object.
         /// </summary>
         /// <param name="aspectFlags">Aspect flags to use for image view</param>
-        /// <param name="viewType">View type. Defaults to matching the image type, which is what a shader sampling
-        /// the image expects</param>
+        /// <param name="viewType">View type. Defaults to matching the image type</param>
         MANDRILL_API void createImageView(VkImageAspectFlags aspectFlags,
                                           VkImageViewType viewType = VK_IMAGE_VIEW_TYPE_MAX_ENUM);
 
         /// <summary>
-        /// Save the image to a PNG file. The image is blitted to a host-visible staging image first, so it has to be
-        /// single-sampled, created with VK_IMAGE_USAGE_TRANSFER_SRC_BIT, and left in
-        /// VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, which is where Pass::end() leaves the output of a pass. This is how
-        /// a headless application gets its rendering out, in place of the screenshots App takes from the swapchain.
+        /// Save the image to a PNG file. The image has to be single-sampled, created with
+        /// VK_IMAGE_USAGE_TRANSFER_SRC_BIT, and in VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, which is where Pass::end()
+        /// leaves the output of a pass.
         /// </summary>
         /// <param name="path">File to write to</param>
         MANDRILL_API void saveToPNG(const std::filesystem::path& path) const;
@@ -126,7 +124,7 @@ namespace Mandrill
         }
 
         /// <summary>
-        /// Get the memory property flags
+        /// Get the memory property flags.
         /// </summary>
         /// <returns>Memory property flags</returns>
         MANDRILL_API VkMemoryPropertyFlags getProperties() const
@@ -135,9 +133,9 @@ namespace Mandrill
         }
 
         /// <summary>
-        /// If the buffer memory is host-coherent, this returns the pointor to the memory.
+        /// If the image memory is host-coherent, this returns the pointer to the memory.
         /// </summary>
-        /// <returns>Pointer to buffer memory, or nullptr</returns>
+        /// <returns>Pointer to image memory, or nullptr</returns>
         MANDRILL_API void* getHostMap() const
         {
             if (!(mProperties & VK_MEMORY_PROPERTY_HOST_COHERENT_BIT)) {
@@ -177,7 +175,7 @@ namespace Mandrill
         /// <summary>
         /// Get the depth of the image.
         /// </summary>
-        /// <returns>Image height</returns>
+        /// <returns>Image depth</returns>
         MANDRILL_API uint32_t getDepth() const
         {
             return mDepth;

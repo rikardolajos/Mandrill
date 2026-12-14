@@ -28,8 +28,7 @@ const uint FLAG_DEBUG_TRUNCATION = 1u << 10;
 // Value of the NEE depth field that means "no limit"
 const int NEE_DEPTH_UNLIMITED = 255;
 
-// Optical depth beyond which a shadow ray is considered fully blocked (exp(-24) is far below one 32-bit float ULP
-// of the accumulated result). Without this, dense volumes make every shadow march run to MAX_STEPS.
+// Optical depth where a shadow ray is considered blocked, exp(-24) is negligible
 const float TAU_CUTOFF = 24.0;
 
 layout(set = 0, binding = 0) uniform CameraUniformDynamic {
@@ -43,8 +42,7 @@ layout(set = 1, binding = 0) uniform sampler3D volume;
 layout(set = 1, binding = 1) uniform sampler2D environmentMap;
 layout(set = 1, binding = 2, rgba32f) uniform image2D accumImage;
 
-// Cumulative distribution functions for importance sampling the environment map, normalized to [0, 1]. The marginal
-// selects a row, the conditional selects a texel within that row.
+// CDFs for importance sampling the environment map, marginal over rows and conditional within each row
 layout(std430, set = 1, binding = 3) readonly buffer MarginalDistribution {
     float marginalCdf[];
 };
@@ -53,7 +51,7 @@ layout(std430, set = 1, binding = 4) readonly buffer ConditionalDistribution {
     float conditionalCdf[];
 };
 
-// Push constants are limited to 128 bytes on some devices, hence the packing of bounces and samples
+// Bounces and samples are packed to stay within 128 bytes
 layout(push_constant) uniform PushConstant {
     mat4 model_inv;
     vec3 gridMin;
@@ -84,8 +82,7 @@ int neeDepth()
     return int(pc.bouncesAndSamples >> 24);
 }
 
-// Beyond the NEE depth the shadow march is skipped and the environment is estimated by the escaping ray alone.
-// That stays unbiased as long as those escapes are then counted in full rather than MIS weighted.
+// Past the NEE depth no shadow rays are traced, and escaping rays get the full weight
 bool neeActiveAt(int scatterEvent)
 {
     int depth = neeDepth();
@@ -187,8 +184,7 @@ int findIntervalConditional(int base, int n, float xi)
     return clamp(first - 1, 0, n - 1);
 }
 
-// Sample a direction proportionally to the radiance in the environment map, by inverting the marginal CDF over rows
-// and then the conditional CDF within the chosen row. Returns the pdf with respect to solid angle.
+// Sample a direction proportional to the environment map radiance, the pdf is with respect to solid angle
 vec3 sampleEnvironmentDirection(out float pdf)
 {
     ivec2 size = textureSize(environmentMap, 0);
@@ -220,8 +216,7 @@ vec3 sampleEnvironmentDirection(out float pdf)
     return latlongMapToWorld(u, v);
 }
 
-// The pdf that sampleEnvironmentDirection would have produced for a given direction, needed to weight the two
-// sampling strategies against each other. Falls back to the uniform pdf when the distribution is not in use.
+// Pdf of sampleEnvironmentDirection() for a direction, uniform when importance sampling is off
 float environmentPdf(vec3 dir)
 {
     const uint importanceSample = FLAG_ENV_IMPORTANCE | FLAG_ENV_LIGHT;
@@ -276,8 +271,7 @@ float densityAt(vec3 posModel)
     return DENSITY * texture(volume, uvw).r;
 }
 
-// Intersect a ray with the volume AABB. Origin and direction are in model space, but the returned t
-// range is shared with the world-space ray since the model transform is affine.
+// Intersect a ray in model space with the volume AABB, the t range is valid in world space too
 bool intersectVolume(vec3 o, vec3 d, out float tEnter, out float tExit)
 {
     vec3 invD = 1.0 / d;
@@ -290,12 +284,8 @@ bool intersectVolume(vec3 o, vec3 d, out float tEnter, out float tExit)
     return tExit > tEnter;
 }
 
-// Sample a free-flight distance by marching until the accumulated optical depth reaches -log(1 - xi). Returns the
-// scattering distance, or a negative value if the ray did not scatter. The density sampled at t is taken to hold
-// over the step that starts there, so the sample covers [t, t + STEP_SIZE].
-//
-// exhausted is set when the march ran out of steps while still inside the volume. The ray neither scattered nor
-// left, so the caller must not treat it as having reached the environment.
+// Sample a free-flight distance by ray marching. Returns a negative value if the ray did not scatter, and sets
+// exhausted if it ran out of steps inside the volume.
 float sampleScatterDistance(vec3 o, vec3 d, float tEnter, float tExit, out bool exhausted)
 {
     exhausted = false;
@@ -311,7 +301,7 @@ float sampleScatterDistance(vec3 o, vec3 d, float tEnter, float tExit, out bool 
         float sigma = densityAt(o + t * d);
         tau += sigma * STEP_SIZE;
         if (tau >= tauTarget) {
-            // The target was passed somewhere inside the step that ends at t + STEP_SIZE, so walk back from its end
+            // Walk back to where the target was passed within the step
             float overshoot = (tau - tauTarget) / max(sigma, 1e-6);
             return t + STEP_SIZE - min(overshoot, STEP_SIZE);
         }
@@ -322,8 +312,7 @@ float sampleScatterDistance(vec3 o, vec3 d, float tEnter, float tExit, out bool 
     return -1.0;
 }
 
-// Transmittance along a shadow ray. Returns zero if the march runs out of steps before leaving the volume, since
-// the part that was never marched could contain any amount of medium and assuming it is empty would leak light.
+// Transmittance along a shadow ray, zero if it runs out of steps inside the volume
 float transmittance(vec3 o, vec3 d, float tEnter, float tExit)
 {
     float tau = 0.0;
@@ -351,8 +340,7 @@ float phaseEval(float cosTheta)
 {
     if ((pc.flags & FLAG_HG_PHASE) != 0u) {
         float g = pc.phaseG;
-        // The floor has to apply to the whole denominator, not just the square root, or this stops being exactly
-        // the density that sampleHGCos() draws from and the MIS weights no longer match the sampling
+        // Clamp the whole denominator to match sampleHGCos()
         float denom = max(1.0 + g * g - 2.0 * g * cosTheta, 1e-4);
         return (1.0 - g * g) / (4.0 * M_PI * denom * sqrt(denom));
     }
@@ -404,8 +392,7 @@ vec3 samplePhaseDirection(vec3 dir)
 // Path tracing
 // --------------------------------------------------------------------------------------------------
 
-// Traces one path. Sets truncated if the path was still alive when it ran into the bounce limit, which is the one
-// place where energy is dropped rather than accounted for.
+// Trace one path, truncated is set if it hit the bounce limit
 vec3 tracePath(vec3 origin, vec3 dir, out bool truncated)
 {
     vec3 radiance = vec3(0.0);
@@ -418,16 +405,12 @@ vec3 tracePath(vec3 origin, vec3 dir, out bool truncated)
     bool nee = (pc.flags & FLAG_NEE) != 0u;
     bool mis = nee && (pc.flags & FLAG_MIS) != 0u;
 
-    // Pdf of the phase-sampled direction the current ray is travelling in, needed to weight the environment
-    // radiance against next event estimation if the ray escapes
+    // Pdf of the current ray direction, for MIS if the ray escapes
     float phasePdf = 0.0;
 
     for (int bounce = 0; bounce <= bounceLimit; bounce++) {
-        // Weight for the environment radiance should this ray escape. The camera ray is not something next
-        // event estimation could have sampled, so it always counts in full. After a scattering event the
-        // same radiance is also estimated by next event estimation: with MIS the two strategies are combined,
-        // without it the escaped ray is dropped and next event estimation accounts for all of it. Past the NEE
-        // depth no shadow ray was traced, so the escape carries the whole contribution again.
+        // Weight of the environment if the ray escapes. Full weight for the camera ray and past the NEE depth,
+        // otherwise MIS weighted, or zero without MIS since NEE covers it.
         float escapeWeight = 1.0;
         if (bounce > 0 && nee && neeActiveAt(bounce - 1)) {
             escapeWeight = mis ? misWeight(phasePdf, environmentPdf(dir)) : 0.0;
@@ -447,8 +430,7 @@ vec3 tracePath(vec3 origin, vec3 dir, out bool truncated)
         bool exhausted;
         float tScatter = sampleScatterDistance(o, d, tEnter, tExit, exhausted);
         if (tScatter < 0.0) {
-            // A ray that ran out of steps is still inside the volume, so it has not reached the environment and
-            // must not collect any of it
+            // A ray that ran out of steps has not reached the environment
             if (escapeWeight > 0.0 && !exhausted) {
                 radiance += escapeWeight * throughput * environmentRadiance(dir);
             }
@@ -456,8 +438,7 @@ vec3 tracePath(vec3 origin, vec3 dir, out bool truncated)
             break;
         }
 
-        // The path is still carrying energy but has run out of bounces, so this is where the estimator loses
-        // energy. Russian roulette terminating a path is not truncation, it is compensated for.
+        // Out of bounces, energy is lost here
         if (bounce == bounceLimit) {
             truncated = true;
             break;
@@ -467,13 +448,12 @@ vec3 tracePath(vec3 origin, vec3 dir, out bool truncated)
         origin += tScatter * dir;
         throughput *= pc.albedo;
 
-        // Next event estimation: sample a direction towards the environment and estimate the
-        // transmittance with a shadow march
+        // Next event estimation
         if (nee && neeActiveAt(bounce)) {
             vec3 lightDir;
             float pdf;
 
-            // Importance sampling the map is only meaningful when the map is what is lighting the scene
+            // Only importance sample the map if it lights the scene
             const uint importanceSample = FLAG_ENV_IMPORTANCE | FLAG_ENV_LIGHT;
             if ((pc.flags & importanceSample) == importanceSample) {
                 lightDir = sampleEnvironmentDirection(pdf);
@@ -483,8 +463,7 @@ vec3 tracePath(vec3 origin, vec3 dir, out bool truncated)
             }
 
             if (pdf > 0.0) {
-                // Sampling the phase function is exact, so the phase value doubles as the pdf that the other
-                // strategy would have had for this direction
+                // The phase function is sampled exactly, so its value is also its pdf
                 float phaseValue = phaseEval(dot(dir, lightDir));
                 float weight = mis ? misWeight(pdf, phaseValue) : 1.0;
 
@@ -506,9 +485,7 @@ vec3 tracePath(vec3 origin, vec3 dir, out bool truncated)
         phasePdf = phaseEval(dot(dir, scatterDir));
         dir = scatterDir;
 
-        // Russian roulette after a few bounces. The survival probability must be allowed to reach 1.0: clamping it
-        // lower would kill paths in a high-albedo medium such as a cloud, where hundreds of scattering events are
-        // needed before a photon escapes.
+        // Russian roulette after a few bounces, the survival probability can reach 1.0 for high-albedo media
         if ((pc.flags & FLAG_RUSSIAN_ROULETTE) != 0u && bounce >= 3) {
             float p = clamp(max(throughput.r, max(throughput.g, throughput.b)), 0.05, 1.0);
             if (rand() >= p) {
@@ -545,7 +522,7 @@ vec3 tonemapACES(vec3 x)
     return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
 }
 
-// The swapchain is a UNORM format, so the sRGB transfer function has to be applied here
+// Apply sRGB, since the swapchain is UNORM
 vec3 linearToSrgb(vec3 c)
 {
     return mix(12.92 * c, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, greaterThan(c, vec3(0.0031308)));
@@ -608,12 +585,12 @@ void main()
     }
     vec3 radiance = total / float(spp);
 
-    // A single non-finite sample would otherwise poison the pixel for the rest of the accumulation
+    // Drop non-finite samples
     if (any(isnan(radiance)) || any(isinf(radiance))) {
         radiance = vec3(0.0);
     }
 
-    // Accumulate the truncation rate in place of radiance so that it converges the same way
+    // Accumulate the truncation rate instead of radiance
     bool debugTruncation = (pc.flags & FLAG_DEBUG_TRUNCATION) != 0u;
     if (debugTruncation) {
         radiance = vec3(float(truncatedCount) / float(spp));
@@ -630,6 +607,6 @@ void main()
         radiance = accum.rgb / accum.a;
     }
 
-    // The truncation rate is a fraction, not a radiance, so it is shown as is
+    // Show the truncation rate without tone mapping
     fragColor = vec4(debugTruncation ? radiance : display(radiance), 1.0);
 }

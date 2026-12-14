@@ -1,9 +1,7 @@
 """Train a small MLP to reproduce an image, and write it in the format Mandrill's MLP class reads.
 
-The network is a neural image field: it maps a 2D coordinate in [0, 1] to an RGB colour. The coordinate is expanded
-into sines and cosines of a few octaves before it reaches the network, which is what lets an MLP this small hold on to
-detail that raw coordinates would smooth away. The same expansion is done in NeuralImage.frag, so encode() here and
-encode() there have to stay in step.
+The network maps a 2D coordinate in [0, 1] to an RGB colour. The coordinate is encoded as sines and cosines of a few
+octaves, and encode() has to match the one in NeuralImage.frag.
 
 Usage:
 
@@ -48,8 +46,8 @@ def encode(coords, frequencies):
 class MLP(nn.Module):
     """A plain stack of linear layers with ReLU in between and a sigmoid on the output.
 
-    Mandrill's MLP class runs the hidden layers in a loop on a cooperative vector of one fixed width, so every hidden
-    layer has to be the same width. The sigmoid is applied by the shader, not stored in the file.
+    All hidden layers have the same width, as required by mlpForward() in MLP.glsl. The sigmoid is applied by the
+    shader.
     """
 
     def __init__(self, inputs, outputs, width, layers):
@@ -129,8 +127,7 @@ def main():
     height, width = image.shape[:2]
     print(f"Fitting {args.image} ({width}x{height}) on {device}")
 
-    # One training sample per pixel, at the centre of the pixel so that the coordinates stay inside [0, 1] the way
-    # the shader's texture coordinates do
+    # One sample per pixel, at the pixel centre
     ys, xs = np.meshgrid(
         (np.arange(height, dtype=np.float32) + 0.5) / height,
         (np.arange(width, dtype=np.float32) + 0.5) / width,
@@ -160,8 +157,7 @@ def main():
         if step % 200 == 0 or step == args.steps - 1:
             print(f"step {step:5d}  loss {loss.detach().item():.6f}")
 
-    # How well the fit turned out over the whole image, the shader will be slightly worse since it runs the
-    # network in half precision
+    # Error over the whole image, the shader is slightly worse since it uses half precision
     with torch.no_grad():
         prediction = torch.cat([model(inputs[i:i + 65536]) for i in range(0, inputs.shape[0], 65536)])
         mse = torch.nn.functional.mse_loss(prediction, targets).item()

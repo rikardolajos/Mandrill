@@ -46,7 +46,7 @@ void RayTracingPipeline::recreate()
     mpShader->reload();
     createPipeline();
 
-    // The shader group handles belong to the pipeline that was just destroyed, so the table has to be rebuilt
+    // The shader group handles changed with the pipeline, so rebuild the table
     createShaderBindingTable();
 }
 

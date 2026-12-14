@@ -32,7 +32,7 @@ namespace Mandrill
         MANDRILL_NON_COPYABLE(Camera)
 
         /// <summary>
-        /// Create a new camera. The matrices are kept in one copy per frame in flight, as the device is set up for.
+        /// Create a new camera. The matrices are kept in one copy per frame in flight.
         /// </summary>
         /// <param name="pDevice">Device to use</param>
         MANDRILL_API Camera(ptr<Device> pDevice);
@@ -61,7 +61,7 @@ namespace Mandrill
         /// <summary>
         /// Set the projection of the camera.
         /// </summary>
-        /// <param name="projectionType">Perspective or othographic projection</param>
+        /// <param name="projectionType">Perspective or orthographic projection</param>
         MANDRILL_API void setProjection(const CameraProjection projectionType);
 
         /// <summary>
@@ -147,7 +147,7 @@ namespace Mandrill
         /// <summary>
         /// Set the up direction of the camera.
         /// </summary>
-        /// <param name="up">New up direciton</param>
+        /// <param name="up">New up direction</param>
         MANDRILL_API void setUp(glm::vec3 up)
         {
             mUp = up;
@@ -166,7 +166,7 @@ namespace Mandrill
         /// <summary>
         /// Set the orthographic size of the camera.
         /// </summary>
-        /// <param name="orthoSize">Orthographics size</param>
+        /// <param name="orthoSize">Orthographic size</param>
         MANDRILL_API void setOrthoSize(float orthoSize)
         {
             mOrthoSize = orthoSize;
@@ -238,8 +238,8 @@ namespace Mandrill
         }
 
         /// <summary>
-        /// Get the offset that selects a frame's copy of the camera matrices when binding a descriptor. Only needed
-        /// when binding a descriptor by hand, a shader that the uniform buffer is attached to works this out itself.
+        /// Get the dynamic offset of a frame's copy of the camera matrices. Only needed when binding descriptors
+        /// manually.
         /// </summary>
         /// <param name="frameInFlightIndex">Which copy of the matrices to select, the current frame by default</param>
         /// <returns>Dynamic offset in bytes</returns>

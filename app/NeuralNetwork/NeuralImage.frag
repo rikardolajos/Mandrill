@@ -10,8 +10,7 @@ layout(location = 0) in vec2 inTexCoord;
 
 layout(location = 0) out vec4 fragColor;
 
-// The network was trained on the image composited over this background, so the reference has to be composited over
-// the same one for the two to be comparable. Must match --background in train.py.
+// Background the reference is composited over, must match --background in train.py
 const vec3 BACKGROUND = vec3(0.1);
 
 // View modes, must match NeuralNetwork.cpp
@@ -20,8 +19,7 @@ const uint MODE_REFERENCE = 1;
 const uint MODE_SPLIT = 2;
 const uint MODE_DIFFERENCE = 3;
 
-// The network takes the coordinate itself plus a sine and a cosine of it per octave, which is what lets a small MLP
-// hold on to detail that raw coordinates would smooth away. Must match encode() in train.py.
+// Frequency encoding of the input coordinates, must match encode() in train.py
 const int FREQUENCY_COUNT = (MLP_INPUT_COUNT - 2) / 4;
 
 layout(set = 0, binding = 0, scalar) readonly buffer MLPLocations {
@@ -65,7 +63,7 @@ vec3 evaluateNetwork(vec2 p)
     encode(p, inputVec);
     mlpForward(mlp, inputVec, outputVec);
 
-    // The network was trained with a sigmoid on its output, so the raw output is turned into a colour here
+    // Sigmoid on the output, as in training
     vec3 color = vec3(float(outputVec[0]), float(outputVec[1]), float(outputVec[2]));
     return 1.0 / (1.0 + exp(-color));
 }
@@ -76,16 +74,14 @@ vec3 sampleReference(vec2 p)
         return BACKGROUND;
     }
 
-    // Mandrill loads textures bottom up, while the network was trained with the first row of the image at v = 0, so
-    // the reference has to be flipped to line up with it
+    // Flip the reference, since the network was trained with the first row at v = 0
     vec4 texel = texture(referenceImage, vec2(p.x, 1.0 - p.y));
     return mix(BACKGROUND, texel.rgb, texel.a);
 }
 
 void main()
 {
-    // Keep the image square whatever the window is, and let the view be panned and zoomed so that what the network
-    // does outside the unit square it was trained on can be seen as well
+    // Square image with pan and zoom
     vec2 p = inTexCoord - 0.5;
     p.x *= pushConstant.resolution.x / pushConstant.resolution.y;
     p = p / pushConstant.zoom + pushConstant.center + 0.5;
@@ -104,7 +100,7 @@ void main()
             color = evaluateNetwork(p);
         }
 
-        // A thin line where the two meet, so that the split is visible even where they agree
+        // Line between the two halves
         if (abs(inTexCoord.x - pushConstant.split) < 0.5 / pushConstant.resolution.x) {
             color = vec3(1.0);
         }

@@ -8,15 +8,10 @@
 namespace Mandrill
 {
     /// <summary>
-    /// Buffer holding several equally sized copies of the same data, where each copy starts on a boundary that the
-    /// device accepts as a descriptor offset. Use it for data that the host rewrites while the device may still be
-    /// reading the previous value, which typically means one copy per frame in flight.
+    /// Buffer holding several copies of the same data, aligned so that each copy can be selected with a dynamic
+    /// descriptor offset. Typically used with one copy per frame in flight.
     ///
-    /// The copies are addressed by index, on the host with at() and on the device with getOffset(), so the alignment
-    /// never has to be repeated at the call site and the host and the device can never disagree on the stride.
-    ///
-    /// A resource that is indexed by more than one thing, such as a node transform that varies both per node and per
-    /// frame in flight, uses one element per combination and lays them out with the fastest varying index last.
+    /// The copies are addressed by index, on the host with at() and on the device with getOffset().
     /// </summary>
     class DynamicBuffer
     {
@@ -41,37 +36,34 @@ namespace Mandrill
         /// <summary>
         /// Get a host pointer to one of the copies.
         /// </summary>
-        /// <param name="index">Which copy to address. Defaults to the copy of the current frame in flight, which only
-        /// works for a buffer that holds exactly one copy per frame.</param>
-        /// <returns>Pointer to the copy, or nullptr if the index is out of range</returns>
+        /// <param name="index">Which copy to address. Defaults to the current frame in flight, which requires one copy
+        /// per frame.</param> <returns>Pointer to the copy, or nullptr if the index is out of range</returns>
         MANDRILL_API void* at(uint32_t index = kCurrentFrameInFlight) const;
 
         /// <summary>
         /// Write one of the copies. Copies getElementSize() bytes from the given data.
         /// </summary>
         /// <param name="pData">Data to copy</param>
-        /// <param name="index">Which copy to write. Defaults to the copy of the current frame in flight, which only
-        /// works for a buffer that holds exactly one copy per frame.</param>
+        /// <param name="index">Which copy to write. Defaults to the current frame in flight, which requires one copy
+        /// per frame.</param>
         MANDRILL_API void copyFromHost(const void* pData, uint32_t index = kCurrentFrameInFlight);
 
         /// <summary>
         /// Get the dynamic offset that selects one of the copies when binding a descriptor.
         /// </summary>
-        /// <param name="index">Which copy to address. Defaults to the copy of the current frame in flight, which only
-        /// works for a buffer that holds exactly one copy per frame.</param>
-        /// <returns>Offset in bytes from the start of the buffer</returns>
+        /// <param name="index">Which copy to address. Defaults to the current frame in flight, which requires one copy
+        /// per frame.</param> <returns>Offset in bytes from the start of the buffer</returns>
         MANDRILL_API uint32_t getOffset(uint32_t index = kCurrentFrameInFlight) const;
 
         /// <summary>
-        /// Check whether the buffer holds exactly one copy per frame in flight, which is what makes it possible to
-        /// address it by the current frame alone.
+        /// Check whether the buffer holds exactly one copy per frame in flight.
         /// </summary>
         /// <returns>True if there is one copy per frame in flight</returns>
         MANDRILL_API bool isPerFrame() const;
 
         /// <summary>
-        /// Get the distance in bytes between two consecutive copies. This is the element size rounded up to the
-        /// alignment the device requires of descriptor offsets, so it is not necessarily the element size.
+        /// Get the distance in bytes between two consecutive copies, which is the element size rounded up to the
+        /// required alignment.
         /// </summary>
         /// <returns>Stride in bytes</returns>
         MANDRILL_API VkDeviceSize getStride() const
@@ -107,8 +99,7 @@ namespace Mandrill
         }
 
     private:
-        // Turns kCurrentFrameInFlight into the frame the device is on, and reports if that cannot mean anything for
-        // this buffer because it is not laid out one copy per frame
+        // Resolve kCurrentFrameInFlight to the device's current frame
         uint32_t resolveIndex(uint32_t index) const;
 
         ptr<Device> mpDevice;

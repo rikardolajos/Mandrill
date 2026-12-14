@@ -8,7 +8,7 @@
 
 using namespace Mandrill;
 
-// Cooperative vector instructions are issued on half precision values, both for the matrices and for the vectors
+// Cooperative vector instructions use half precision for both matrices and vectors
 static constexpr VkComponentTypeKHR kComponentType = VK_COMPONENT_TYPE_FLOAT16_KHR;
 
 // Alignment the matrices and the bias vectors need inside the parameter buffer
@@ -53,8 +53,7 @@ bool MLP::readFile(const std::filesystem::path& path, std::vector<Layer>& layers
         return false;
     }
 
-    // Every read is checked at the end through the stream state, so a truncated file is caught even if the layer
-    // counts it claims look sensible
+    // Reads are checked through the stream state at the end, which catches truncated files
     auto readUint = [&is]() {
         uint32_t value = 0;
         is.read(reinterpret_cast<char*>(&value), sizeof(uint32_t));
@@ -108,10 +107,7 @@ bool MLP::readFile(const std::filesystem::path& path, std::vector<Layer>& layers
 
 void MLP::warnUnlessPlainStack(const std::filesystem::path& path, const std::vector<Layer>& layers) const
 {
-    // Nothing in this class depends on how the layers are wired together, it packs and converts them the same way
-    // whatever the topology is. The mlpForward() that comes with the framework does depend on it: it runs the hidden
-    // layers in a loop, on a cooperative vector of one fixed width, so a network shaped differently is loaded but
-    // needs a forward pass written for it.
+    // Any network can be loaded, but mlpForward() in MLP.glsl only handles hidden layers of equal width
     static constexpr const char* kNote =
         "the mlpForward() in MLP.glsl evaluates a plain stack of equally wide hidden layers, so this network needs a "
         "forward pass of its own";
@@ -148,7 +144,7 @@ void MLP::createBuffers(const std::vector<Layer>& layers)
     std::vector<size_t> biasSizes(layerCount);
     std::vector<uint32_t> biasOffsets(layerCount);
 
-    // Lay the layers out back to back in one buffer, the shader reaches each of them through its offset
+    // Pack the layers back to back in one buffer
     size_t offset = 0;
     for (uint32_t i = 0; i < layerCount; i++) {
         weightSizes[i] = coopVecQuerySize(layers[i].outputs, layers[i].inputs);
@@ -166,12 +162,11 @@ void MLP::createBuffers(const std::vector<Layer>& layers)
     std::vector<uint8_t> params(offset, 0);
 
     for (uint32_t i = 0; i < layerCount; i++) {
-        // The driver rearranges the matrix into whichever layout the hardware reads fastest, the shader only has to
-        // tell it that the matrix is in that layout
+        // Let the driver convert the matrix to the optimal layout
         coopVecConvert(params.data() + weightOffsets[i], weightSizes[i], layers[i].weights.data(), layers[i].outputs,
                        layers[i].inputs);
 
-        // Biases are a plain half precision vector, they are converted here
+        // Convert biases to half precision
         std::vector<uint16_t> biases(layers[i].biases.size());
         std::transform(layers[i].biases.begin(), layers[i].biases.end(), biases.begin(),
                        [](float v) { return glm::packHalf1x16(v); });
@@ -192,7 +187,7 @@ void MLP::createBuffers(const std::vector<Layer>& layers)
         mpDevice->createBuffer(biasOffsets.size() * sizeof(uint32_t), usage, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
     mpBiasOffsets->copyFromHost(biasOffsets.data(), biasOffsets.size() * sizeof(uint32_t));
 
-    // The three buffers above are reached by address, so the only thing the shader binds is where they are
+    // The shader reaches the buffers through their addresses
     mpLocations = mpDevice->createBuffer(sizeof(MLPLocations),
                                          VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT,
                                          VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
@@ -235,7 +230,7 @@ void MLP::appendSpecializationConstants(std::vector<VkSpecializationMapEntry>& m
     }
 
     for (uint32_t i = 0; i < kSpecializationConstantCount; i++) {
-        // The offset has to be taken before the value is appended, it is where this value is about to land
+        // Offset of the value appended below
         mapEntries.push_back({
             .constantID = firstConstantId + i,
             .offset = count(values) * static_cast<uint32_t>(sizeof(uint32_t)),

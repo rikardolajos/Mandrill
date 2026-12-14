@@ -5,16 +5,10 @@
 using namespace Mandrill;
 
 /// <summary>
-/// Evaluates a small multi-layer perceptron per pixel with cooperative vector instructions
-/// (VK_NV_cooperative_vector).
+/// Evaluates a small multi-layer perceptron per pixel with cooperative vector instructions (VK_NV_cooperative_vector).
 ///
-/// The network is a neural image field: it was trained to map a 2D coordinate to a colour, so running it over the
-/// screen reproduces the image it was fitted to. Train one with app/NeuralNetwork/train.py, which writes the network
-/// file this app loads.
-///
-/// Everything to do with the network itself is handled by Mandrill's MLP class, and the inference is a single call to
-/// mlpForward() in MLP.glsl. What is specific to this app is only the encoding of the input coordinate and what the
-/// three outputs are taken to mean.
+/// The network maps a 2D coordinate to a colour, reproducing the image it was trained on. Train a network with
+/// app/NeuralNetwork/train.py.
 /// </summary>
 class NeuralNetwork : public App
 {
@@ -39,20 +33,17 @@ public:
 
     NeuralNetwork(const std::filesystem::path& networkPath) : App("Neural Network", 1024, 1024)
     {
-        // Create a Vulkan instance and device. Cooperative vector needs its own extension, and the shader runs the
-        // network in half precision, so the device has to be created with the features that go with that. Passing a
-        // feature chain replaces the framework's default one, so everything the framework itself relies on is listed
-        // here as well.
+        // Create a Vulkan instance and device with cooperative vector and half precision support. The feature chain
+        // replaces the default one, so it also lists the features Mandrill needs.
         std::vector<const char*> extensions = {
             VK_NV_COOPERATIVE_VECTOR_EXTENSION_NAME,
-            // The ReLU in MLP.glsl builds a cooperative vector from a single value, which lands as a replicated
-            // composite in the SPIR-V
+            // Needed by the ReLU in MLP.glsl
             VK_EXT_SHADER_REPLICATED_COMPOSITES_EXTENSION_NAME,
         };
 
         VkPhysicalDeviceVulkan11Features vk11Features = {
             .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_1_FEATURES,
-            // The weights are read as an array of float16_t through a buffer reference
+            // The weights are float16_t
             .storageBuffer16BitAccess = VK_TRUE,
         };
 
@@ -63,7 +54,7 @@ public:
             .shaderFloat16 = VK_TRUE,
             .scalarBlockLayout = VK_TRUE,
             .timelineSemaphore = VK_TRUE,
-            // The network is reached by device address rather than through a descriptor
+            // The network is accessed by device address
             .bufferDeviceAddress = VK_TRUE,
             .vulkanMemoryModel = VK_TRUE,
             .vulkanMemoryModelDeviceScope = VK_TRUE,
@@ -120,8 +111,7 @@ public:
         // Create a pass with 1 color attachment, only a fullscreen triangle is drawn into it
         mpPass = mpDevice->createPass(mpSwapchain->getExtent(), mpSwapchain->getImageFormat());
 
-        // Load the network. Its shape decides the specialization constants of the shader that runs it, so it has to
-        // be in place before the pipeline is created.
+        // Load the network before creating the pipeline, since its shape sets the specialization constants
         mpMLP = make_ptr<MLP>(mpDevice, networkPath);
         if (!mpMLP->isValid()) {
             Log::Error("Unable to load a network from {}. Train one first:\n"
@@ -144,7 +134,7 @@ public:
         auto pShader = mpDevice->createShader(shaderDesc);
         mpPipeline = mpDevice->createPipeline(mpPass, pShader, pipelineDesc);
 
-        // The image the network was fitted to, kept around so that the two can be compared side by side
+        // Reference image for comparison
         mpReferenceImage = mpDevice->createTextureFromFile(TextureType::Texture2D, VK_FORMAT_R8G8B8A8_UNORM,
                                                            GetResourcePath("textures/icon.png"));
 
@@ -166,8 +156,7 @@ public:
         // Wait for GPU to finish rendering and using shared resources
         mpSwapchain->waitForFence();
 
-        // Drag to pan. The cursor delta is in pixels, and the view maps the height of the window to one unit divided
-        // by the zoom, so that is what it takes to make the image follow the cursor.
+        // Drag to pan, the window height is one unit divided by the zoom
         if (mPanning && !mouseCapturedByGUI()) {
             glm::vec2 cursorDelta = getCursorDelta();
             mCenter -= cursorDelta / (static_cast<float>(mpSwapchain->getExtent().height) * mZoom);
@@ -199,7 +188,7 @@ public:
         vkCmdPushConstants(cmd, mpPipeline->getLayout(), VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof pushConstant,
                            &pushConstant);
 
-        // Bind the resources attached to the shader, the network among them
+        // Bind the resources attached to the shader
         mpPipeline->getShader()->bindResources(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS);
 
         // Draw fullscreen triangle
@@ -248,7 +237,7 @@ public:
 
             ImGui::Separator();
 
-            // Zooming out shows what the network does outside the unit square it was trained on
+            // Zooming out shows the network outside the unit square
             ImGui::SliderFloat("Zoom", &mZoom, 0.1f, 20.0f, "%.2f", ImGuiSliderFlags_Logarithmic);
             ImGui::SliderFloat2("Center", &mCenter.x, -2.0f, 2.0f, "%.2f");
             ImGui::TextDisabled("Drag with the left mouse button to pan");
@@ -280,7 +269,7 @@ public:
 
     void appMouseButtonCallback(GLFWwindow* pWindow, int button, int action, int mods)
     {
-        // There is no camera to capture the cursor for, the view is panned instead
+        // No camera, the cursor pans the view
         App::baseMouseButtonCallback(pWindow, button, action, mods, nullptr);
 
         if (button == GLFW_MOUSE_BUTTON_LEFT) {
@@ -307,7 +296,7 @@ private:
 
 int main(int argc, char* argv[])
 {
-    // The network the training script writes by default, or one given on the command line
+    // Default output of train.py, or a network given on the command line
     std::filesystem::path networkPath =
         argc > 1 ? std::filesystem::path(argv[1]) : GetResourcePath("networks/icon.mlp");
 

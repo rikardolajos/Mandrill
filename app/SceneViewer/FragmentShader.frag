@@ -59,7 +59,7 @@ void main() {
         }
     }
 
-    // Metallic, which glTF packs in the blue channel of its combined map
+    // Metallic, in the blue channel
     if (pushConstant.renderMode == 1) {
         float metallic = materialParams.metallic;
         if (hasTexture(METALLIC_ROUGHNESS_TEXTURE_BIT)) {
@@ -68,7 +68,7 @@ void main() {
         fragColor = vec4(vec3(metallic), 1.0);
     }
 
-    // Roughness, in the green channel of the same map
+    // Roughness, in the green channel
     if (pushConstant.renderMode == 2) {
         float roughness = materialParams.roughness;
         if (hasTexture(METALLIC_ROUGHNESS_TEXTURE_BIT)) {
@@ -95,7 +95,7 @@ void main() {
         fragColor = vec4(emission, 1.0);
     }
 
-    // Index of refraction, remapped from the range dielectrics occupy
+    // Index of refraction, remapped from [1, 2.5]
     if (pushConstant.renderMode == 5) {
         fragColor = vec4(vec3((materialParams.indexOfRefraction - 1.0) / 1.5), 1.0);
     }

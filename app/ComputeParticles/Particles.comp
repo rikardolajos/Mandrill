@@ -1,7 +1,6 @@
 #version 460
 
-// One workgroup covers this many particles. The dispatch is given in particles, and ComputePipeline rounds the count
-// up to whole workgroups, so the invocations past the end are guarded against below.
+// Particles per workgroup
 layout(local_size_x = 256) in;
 
 struct Particle {
@@ -24,19 +23,19 @@ layout(push_constant) uniform PushConstant {
 void main() {
     uint index = gl_GlobalInvocationID.x;
 
-    // The particle count is rarely a multiple of the local size, so the last workgroup runs past the end
+    // The last workgroup can run past the end
     if (index >= pushConstant.particleCount) {
         return;
     }
 
     Particle particle = particles[index];
 
-    // Pull towards the attractor with an inverse square law, softened so that the force stays finite at the center
+    // Softened inverse square pull towards the attractor
     vec3 toAttractor = pushConstant.attractor - particle.position.xyz;
     float distanceSquared = dot(toAttractor, toAttractor) + 0.5;
     vec3 acceleration = pushConstant.strength * toAttractor * inversesqrt(distanceSquared) / distanceSquared;
 
-    // Damping as a rate rather than a per-frame factor, so the motion does not depend on the framerate
+    // Damping as a rate, so it does not depend on the frame rate
     float dampingFactor = exp(-pushConstant.damping * pushConstant.delta);
 
     particle.velocity.xyz = (particle.velocity.xyz + acceleration * pushConstant.delta) * dampingFactor;

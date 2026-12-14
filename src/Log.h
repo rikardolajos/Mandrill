@@ -41,7 +41,7 @@ namespace Mandrill
         }
 
         /// <summary>
-        /// Log a debug message using format strings. This does not print message in release mode.
+        /// Log a debug message using format strings. This does not print messages in release mode.
         /// </summary>
         /// <typeparam name="...Args"></typeparam>
         /// <param name="format">Format string</param>

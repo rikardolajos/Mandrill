@@ -51,11 +51,11 @@ void main() {
         break;
     }
 
-    // The modes showing a G-buffer attachment are already in display range, the others are not
+    // Tone map unless showing a G-buffer attachment
     if (pushConstant.renderMode <= RENDER_MODE_BLOOM) {
         color = vec3(1.0) - exp(-color * pushConstant.exposure);
     }
 
-    // Encode for the swapchain, which is a linear format
+    // Gamma correct, since the swapchain format is linear
     fragColor = vec4(pow(clamp(color, 0.0, 1.0), vec3(1.0 / 2.2)), 1.0);
 }

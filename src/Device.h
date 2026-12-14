@@ -44,17 +44,16 @@ namespace Mandrill
         MANDRILL_NON_COPYABLE(Device)
 
         /// <summary>
-        /// Device that abstracts the physical and logical device, and their features and properties.
+        /// Create a new device.
         /// </summary>
-        /// <param name="pWindow">GLFW window to create render context for. Pass nullptr to get a headless
-        /// device, which has no surface and no swapchain, and renders into its own images instead of
-        /// presenting</param>
+        /// <param name="pWindow">GLFW window to create render context for, or nullptr for a headless device</param>
         /// <param name="extensions">Extra device extensions to activate</param>
         /// <param name="pFeatures">Pointer to a pNext-chain of features to link with when creating device, can be
-        /// nullptr in which case a set of required default features will be used</param> <param
-        /// name="physicalDeviceIndex">Physical device to use. If not set, the first discrete device is used, or device 0.</param>
-        /// <param name="framesInFlightCount">How many frames the application pipelines. This decides how many copies
-        /// every per-frame resource in the framework gets, and stays fixed for the lifetime of the device.</param>
+        /// nullptr in which case a set of required default features will be used</param>
+        /// <param name="physicalDeviceIndex">Physical device to use. If not set, the first discrete device is used, or
+        /// device 0.</param>
+        /// <param name="framesInFlightCount">Number of frames in flight, which is the number of copies of every
+        /// per-frame resource</param>
         MANDRILL_API Device(GLFWwindow* pWindow,
                             const std::vector<const char*>& extensions = std::vector<const char*>(),
                             VkPhysicalDeviceFeatures2* pFeatures = nullptr, uint32_t physicalDeviceIndex = std::numeric_limits<uint32_t>::max(),
@@ -111,8 +110,7 @@ namespace Mandrill
         }
 
         /// <summary>
-        /// Check if the device was created without a window. A headless device has no surface and no swapchain, so
-        /// an application has to drive it with a loop of its own and read the rendered images back itself.
+        /// Check if the device was created without a window. A headless device has no surface and no swapchain.
         /// </summary>
         /// <returns>True if the device is headless, otherwise false</returns>
         MANDRILL_API bool isHeadless() const
@@ -166,7 +164,7 @@ namespace Mandrill
         }
 
         /// <summary>
-        /// Get the current verical sync mode.
+        /// Get the current vertical sync mode.
         /// </summary>
         /// <returns>True if vertical sync is activated, otherwise false.</returns>
         MANDRILL_API bool getVsync() const
@@ -184,8 +182,7 @@ namespace Mandrill
         }
 
         /// <summary>
-        /// Get how many frames the application pipelines. Every resource that the host rewrites while the device may
-        /// still be reading the previous value needs this many copies, which the framework takes care of on its own.
+        /// Get the number of frames in flight.
         /// </summary>
         /// <returns>Number of frames in flight</returns>
         MANDRILL_API uint32_t getFramesInFlightCount() const
@@ -194,8 +191,7 @@ namespace Mandrill
         }
 
         /// <summary>
-        /// Get the frame in flight the device is currently on. The swapchain advances this when a frame is presented,
-        /// so it is the same for the whole of an application's update and render pair.
+        /// Get the index of the current frame in flight. The swapchain advances it when a frame is presented.
         /// </summary>
         /// <returns>Index of the current frame in flight</returns>
         MANDRILL_API uint32_t getFrameInFlightIndex() const
@@ -204,8 +200,7 @@ namespace Mandrill
         }
 
         /// <summary>
-        /// Turn a frame in flight index that may be kCurrentFrameInFlight into a concrete one. Used by the parts of
-        /// the framework that let the caller leave the frame out.
+        /// Resolve kCurrentFrameInFlight to the index of the current frame in flight.
         /// </summary>
         /// <param name="frameInFlightIndex">Index to resolve</param>
         /// <returns>Index of the frame to use</returns>
@@ -265,8 +260,8 @@ namespace Mandrill
                             VkBufferUsageFlags usage = VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT);
 
         /// <summary>
-        /// Create a new dynamic buffer holding exactly one copy per frame in flight. Use this for anything that is
-        /// rewritten every frame, such as a model matrix that changes with time.
+        /// Create a new dynamic buffer holding one copy per frame in flight. Use this for data that is updated every
+        /// frame.
         /// </summary>
         /// <param name="elementSize">Size of one copy in bytes</param>
         /// <param name="usage">How the buffer will be used, which also decides the alignment of the copies</param>
@@ -333,7 +328,7 @@ namespace Mandrill
 
         /// <summary>
         /// Create a pass with implicit attachments, given a certain extent and format. The list of formats will create
-        /// mathcing color attachments.
+        /// matching color attachments.
         /// </summary>
         /// <param name="extent">Resolution of attachments</param>
         /// <param name="formats">List of formats</param>
@@ -389,8 +384,7 @@ namespace Mandrill
         MANDRILL_API ptr<Shader> createShader(const std::vector<ShaderDesc>& desc);
 
         /// <summary>
-        /// Create a new swapchain. How many frames it keeps in flight is decided by the device. A headless device
-        /// has nothing to present to, so it cannot create one.
+        /// Create a new swapchain. Not available for a headless device.
         /// </summary>
         /// <returns>A new swapchain, or nullptr if the device is headless</returns>
         MANDRILL_API ptr<Swapchain> createSwapchain();
@@ -431,7 +425,7 @@ namespace Mandrill
         MANDRILL_API ptr<Texture> createTextureFromImage(ptr<Image> pImage, bool mipmaps = false);
 
     private:
-        // The swapchain owns the pacing of the frames in flight and keeps the device's index in step with its own
+        // The swapchain advances the frame in flight index
         friend class Swapchain;
 
         void setFrameInFlightIndex(uint32_t frameInFlightIndex)
@@ -462,9 +456,7 @@ namespace Mandrill
 
         DeviceProperties mProperties;
 
-        // Fixed for the lifetime of the device, since every per-frame resource is sized after it
         uint32_t mFramesInFlightCount;
-        // Kept in step with the swapchain, which advances it once a frame has been presented
         uint32_t mFrameInFlightIndex = 0;
 
         uint32_t mQueueFamilyIndex;

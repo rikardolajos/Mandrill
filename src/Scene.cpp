@@ -50,8 +50,6 @@ void Node::render(VkCommandBuffer cmd, const ptr<const Scene> pScene, uint32_t f
 
     auto pShader = mpPipeline->getShader();
 
-    // The scene prepares one of these per shader its nodes are rendered with. A node that was moved to a pipeline
-    // whose shader the scene never saw has nothing to bind.
     const Scene::ShaderResources* pResources = pScene->findShaderResources(pShader.get());
     if (!pResources) {
         Log::Error("Node::render() - The scene has no resources attached to this node's shader. Set the pipelines of "
@@ -61,17 +59,13 @@ void Node::render(VkCommandBuffer cmd, const ptr<const Scene> pScene, uint32_t f
 
     pScene->mpTransforms->copyFromHost(&mTransform, mTransformIndex + frameInFlightIndex);
 
-    // The camera and the environment map are bound here rather than once for the whole scene, since every node can
-    // carry its own pipeline and the resources belong to that pipeline's shader
-
-    // Camera matrices, which the shader selects this frame's copy of on its own
+    // Camera and environment map are bound per node, since each node can have its own pipeline
     auto cameraInfo = pShader->getResourceInfo("camera");
     if (cameraInfo) {
         pShader->bindResources(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, cameraInfo->set, frameInFlightIndex);
     }
 
-    // The whole scene shares one transforms buffer, so the offset has to select both this node's slot and the copy
-    // belonging to this frame in flight
+    // The offset selects both the node and the frame in flight
     auto transformInfo = pShader->getResourceInfo("mesh");
     if (transformInfo) {
         uint32_t transformOffset = pScene->mpTransforms->getOffset(mTransformIndex + frameInFlightIndex);
@@ -88,7 +82,7 @@ void Node::render(VkCommandBuffer cmd, const ptr<const Scene> pScene, uint32_t f
     for (auto meshIndex : mMeshIndices) {
         const Mesh& mesh = pScene->mMeshes[meshIndex];
 
-        // Materials keep a prepared set each, so switching material is a single bind
+        // Each material has its own descriptor set
         pResources->materialDescriptors[mesh.materialIndex]->bind(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS,
                                                                   mpPipeline->getLayout(), pResources->materialSet);
 
@@ -125,8 +119,7 @@ Scene::Scene(ptr<Device> pDevice) : mpDevice(pDevice), mVertexCount(0), mIndexCo
                                                         height, depth, bytesPerPixel);
     mTextures.insert(std::make_pair("", mpMissingTexture));
 
-    // Default material. glTF defaults a material to fully metallic, which is a poor stand-in for one that was never
-    // authored at all, so make the fallback a rough dielectric instead.
+    // Default material, a rough dielectric rather than glTF's fully metallic default
     Material defaultMaterial;
     defaultMaterial.params.metallic = 0.0f;
     mMaterials.push_back(defaultMaterial);
@@ -231,9 +224,7 @@ std::vector<uint32_t> Scene::addNodesFromFile(const std::filesystem::path& path,
             return newNodeIndices;
         }
 
-        // A glTF node refers to a glTF mesh, but addMeshFromFile() created one Mandrill mesh per primitive, appended
-        // to any meshes the scene already held. Walking the primitives in the same order recovers which Mandrill
-        // meshes belong to which glTF mesh.
+        // addMeshFromFile() created one mesh per primitive, so map each glTF mesh to its meshes
         std::vector<std::vector<uint32_t>> gltfMeshToMeshIndices(model.meshes.size());
         size_t nextMeshIndex = 0;
         for (size_t m = 0; m < model.meshes.size(); m++) {
@@ -345,7 +336,7 @@ namespace std
 {
     template <> struct hash<Vertex> {
         /// <summary>
-        /// Genereate a hash for a vertex.
+        /// Generate a hash for a vertex.
         /// </summary>
         /// <param name="vertex">Vertex used as hash input</param>
         /// <returns>Hash value</returns>
@@ -416,8 +407,7 @@ void Scene::compile()
 
     VkDeviceSize alignment = mpDevice->getProperties().physicalDevice.limits.minUniformBufferOffsetAlignment;
 
-    // Material parameters are bound with a descriptor offset, so every entry has to start on an aligned boundary.
-    // That alignment, not the size of the struct, is the stride to use when addressing the entries from the host too.
+    // Material parameters are bound with an offset, so each entry has to be aligned
     VkDeviceSize materialParamsStride = Helpers::alignTo(sizeof(MaterialParams), alignment);
 
     // Transforms can change between frames, material parameters can not
@@ -489,11 +479,10 @@ void Scene::createDescriptors(ptr<Camera> pCamera)
     mShaderResources.clear();
 
     if (mNodes.empty()) {
-        return; // Nothing is rendered, so there is nothing to attach the resources to
+        return;
     }
 
-    // The shaders to set up are the ones the nodes are rendered with, which is why the pipelines have to be in place
-    // before this is called
+    // Set up the shaders of the node pipelines, which must be set before this is called
     for (const auto& node : mNodes) {
         if (!node.mpPipeline) {
             continue;
@@ -501,7 +490,7 @@ void Scene::createDescriptors(ptr<Camera> pCamera)
 
         ptr<Shader> pShader = node.mpPipeline->getShader();
         if (findShaderResources(pShader.get())) {
-            continue; // Several nodes sharing a shader only need it set up once
+            continue; // Already set up for another node
         }
 
         createDescriptorsForShader(pShader, pCamera);
@@ -525,13 +514,10 @@ const Scene::ShaderResources* Scene::findShaderResources(const Shader* pShader) 
 
 void Scene::createDescriptorsForShader(ptr<Shader> pShader, ptr<Camera> pCamera)
 {
-    // The camera matrices and the node transforms are single buffers that are rebound with an offset, so they are
-    // attached once here. Which set and binding they land in comes from the shader.
+    // Both are bound with dynamic offsets, so they are only attached once
     pShader->setResource("camera", pCamera->getUniformBuffer());
     pShader->setResource("mesh", mpTransforms->getBuffer(), 0, mpTransforms->getElementSize());
 
-    // Both are dynamic, and they are bound with offsets that have nothing to do with each other, so a set holding
-    // them both could only ever be bound for one of them
     auto cameraInfo = pShader->getResourceInfo("camera");
     auto transformInfo = pShader->getResourceInfo("mesh");
     if (cameraInfo && transformInfo && cameraInfo->set == transformInfo->set) {
@@ -544,8 +530,7 @@ void Scene::createDescriptorsForShader(ptr<Shader> pShader, ptr<Camera> pCamera)
         pShader->setResource("environmentMap", mpEnvironmentMap);
     }
 
-    // A whole material is bound for every mesh, so the materials keep prepared sets instead of going through the
-    // shader, which only holds one set per set index. Any material binding identifies the set they share.
+    // Materials have their own descriptor sets, find the set index from one of the material bindings
     auto materialInfo = pShader->getResourceInfo("baseColorTexture");
     if (!materialInfo) {
         Log::Error("Shader has no baseColorTexture, so the scene cannot find which set the materials belong to");
@@ -567,8 +552,7 @@ void Scene::createDescriptorsForShader(ptr<Shader> pShader, ptr<Camera> pCamera)
         desc.emplace_back(VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, mTextures[mat.emissiveTexturePath]);
         desc.emplace_back(VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, mTextures[mat.normalTexturePath]);
 
-        // The descriptor writes the bindings in the order they are described, so the shader has to declare the
-        // material resources in that same order within their set
+        // The shader has to declare the material resources in this order
         resources.materialDescriptors.push_back(
             mpDevice->createDescriptor(desc, pShader->getDescriptorSetLayout(resources.materialSet)));
     }
@@ -634,13 +618,8 @@ static void fallbackTangentFrame(const glm::vec3& normal, glm::vec3& tangent, gl
     binormal = glm::cross(normal, tangent);
 }
 
-// Derive a tangent frame from the UV parameterisation, accumulating over every triangle that shares a vertex before
-// orthonormalising once per vertex. The accumulation is the point: a frame computed per triangle and written to its
-// three corners is faceted, and on an indexed mesh the last triangle to touch a vertex simply overwrites the rest.
-//
-// Vertices are not split where a UV island mirrors, so a frame on such a seam is the average of two opposed
-// handednesses. Matching a DCC tool exactly there needs MikkTSpace, which the glTF specification names and which
-// splits those vertices.
+// Generate tangents from the UVs, summed over the triangles sharing each vertex. Unlike MikkTSpace, vertices on
+// mirrored UV seams are not split.
 static void generateTangents(Mesh& mesh)
 {
     std::vector<glm::vec3> tangents(mesh.vertices.size(), glm::vec3(0.0f));
@@ -657,8 +636,7 @@ static void generateTangents(Mesh& mesh)
         const glm::vec2 duv1 = mesh.vertices[i1].texcoord - mesh.vertices[i0].texcoord;
         const glm::vec2 duv2 = mesh.vertices[i2].texcoord - mesh.vertices[i0].texcoord;
 
-        // A triangle that is degenerate in UV space says nothing about where U runs, and dividing by its determinant
-        // would spread infinities over every vertex it touches
+        // Skip triangles that are degenerate in UV space
         const float determinant = duv1.x * duv2.y - duv2.x * duv1.y;
         if (std::abs(determinant) < 1e-12f) {
             continue;
@@ -668,7 +646,7 @@ static void generateTangents(Mesh& mesh)
         const glm::vec3 tangent = (e1 * duv2.y - e2 * duv1.y) * r;
         const glm::vec3 binormal = (e2 * duv1.x - e1 * duv2.x) * r;
 
-        // Left unnormalised, which weights each triangle by how much surface it covers per unit of UV
+        // Not normalized, so that larger triangles get more weight
         for (uint32_t index : {i0, i1, i2}) {
             tangents[index] += tangent;
             binormals[index] += binormal;
@@ -681,7 +659,7 @@ static void generateTangents(Mesh& mesh)
         const float normalLength = glm::length(vertex.normal);
         const glm::vec3 normal = normalLength > 0.0f ? vertex.normal / normalLength : glm::vec3(0.0f, 0.0f, 1.0f);
 
-        // Gram-Schmidt against the normal, which is also what reconciles the frame with a normal that was smoothed
+        // Gram-Schmidt orthogonalize against the normal
         const glm::vec3 tangent = tangents[i] - normal * glm::dot(normal, tangents[i]);
         if (glm::length(tangent) < 1e-8f) {
             fallbackTangentFrame(normal, vertex.tangent, vertex.binormal);
@@ -690,7 +668,7 @@ static void generateTangents(Mesh& mesh)
 
         vertex.tangent = glm::normalize(tangent);
 
-        // Where a UV island is mirrored the frame is left-handed, which only the binormal can carry
+        // Mirrored UVs give a left-handed frame
         const float handedness = glm::dot(glm::cross(normal, vertex.tangent), binormals[i]) < 0.0f ? -1.0f : 1.0f;
         vertex.binormal = glm::cross(normal, vertex.tangent) * handedness;
     }
@@ -728,8 +706,7 @@ std::vector<uint32_t> Scene::loadFromOBJ(const std::filesystem::path& path, cons
 
     // Loop over shapes
     for (auto& shape : shapes) {
-        // One mesh per material in shape. Resolving the slot per vertex through std::distance on a set iterator is a
-        // linear walk, so build the mapping once up front instead.
+        // One mesh per material in shape
         std::set<int> matIDs(shape.mesh.material_ids.begin(), shape.mesh.material_ids.end());
         std::unordered_map<int, uint32_t> matIDToMeshIndex;
         for (int matID : matIDs) {
@@ -783,9 +760,7 @@ std::vector<uint32_t> Scene::loadFromOBJ(const std::filesystem::path& path, cons
         }
     }
 
-    // Remove duplicates. This runs before the tangent frames are generated, both because welding is what lets a
-    // vertex see all the triangles that share it, and because a frame differing between two otherwise identical
-    // vertices would stop them from welding at all.
+    // Remove duplicates before generating tangents, so that each vertex gets all its triangles
     for (uint32_t i = 0; i < count(newMeshIndices); i++) {
         Mesh& mesh = mMeshes[newMeshIndices.at(i)];
         std::unordered_map<Vertex, uint32_t> uniqueVertices;
@@ -808,7 +783,7 @@ std::vector<uint32_t> Scene::loadFromOBJ(const std::filesystem::path& path, cons
         mesh.indices = newIndices;
     }
 
-    // An OBJ carries no tangents of its own, so they always have to be derived
+    // OBJ files have no tangents
     for (uint32_t i = 0; i < count(newMeshIndices); i++) {
         generateTangents(mMeshes[newMeshIndices.at(i)]);
     }
@@ -817,8 +792,7 @@ std::vector<uint32_t> Scene::loadFromOBJ(const std::filesystem::path& path, cons
     for (auto& material : materials) {
         Material mat;
 
-        // tinyobjloader defaults the PBR extension fields to zero and does not report whether the file authored them,
-        // so take any non-default value as the extension having been used.
+        // tinyobjloader defaults the PBR fields to zero, so any other value means they are used
         const bool pbrExtension = material.roughness > 0.0f || material.metallic > 0.0f ||
                                   !material.roughness_texname.empty() || !material.metallic_texname.empty();
 
@@ -828,9 +802,7 @@ std::vector<uint32_t> Scene::loadFromOBJ(const std::filesystem::path& path, cons
         float metallic = material.metallic;
         float roughness = material.roughness;
 
-        // An MTL leaves a factor out when its map is meant to be used as it is, and tinyobjloader reports that
-        // omission as zero. glTF multiplies factor by texture, so carrying the zero through would black the map out;
-        // the factor the file means in that case is one.
+        // A factor missing from the MTL is read as zero, but should be one when there is a texture
         if (!material.diffuse_texname.empty() && diffuse == glm::vec3(0.0f)) {
             diffuse = glm::vec3(1.0f);
         }
@@ -849,11 +821,8 @@ std::vector<uint32_t> Scene::loadFromOBJ(const std::filesystem::path& path, cons
             mat.params.metallic = metallic;
             mat.params.roughness = roughness;
         } else {
-            // MTL has no metallic parameter, and Ks cannot stand in for one in general: it is a Phong highlight colour
-            // that exporters routinely leave at a meaningless default such as 1 1 1, and reading that as a reflectance
-            // turns every such surface into a mirror and throws Kd away. The one case where the file is unambiguous is
-            // a metal authored the way metals have to be in MTL, with Kd left at black so that the whole response
-            // comes from Ks.
+            // MTL has no metallic parameter and Ks is often a meaningless default, so only treat a material with a
+            // black Kd as metal
             const float diffuseBrightness = perceivedBrightness(diffuse);
             const float specularBrightness = perceivedBrightness(specular);
             const bool metal = specularBrightness > 0.1f && diffuseBrightness < 0.1f * specularBrightness;
@@ -861,14 +830,14 @@ std::vector<uint32_t> Scene::loadFromOBJ(const std::filesystem::path& path, cons
             mat.params.baseColor = metal ? specular : diffuse;
             mat.params.metallic = metal ? 1.0f : 0.0f;
 
-            // Ns is a Blinn-Phong exponent, and this is the usual fit of one to a GGX roughness
+            // Convert the Blinn-Phong exponent to GGX roughness
             mat.params.roughness = std::clamp(std::sqrt(2.0f / (material.shininess + 2.0f)), 0.0f, 1.0f);
         }
 
         mat.params.alpha = material.dissolve;
         mat.params.emission = emission;
 
-        // Ni is only meaningful from 1 upwards, and MTL files that never set it leave it there
+        // Use a default IOR if Ni is not set
         mat.params.indexOfRefraction = material.ior > 1.0f ? material.ior : 1.5f;
 
         auto setTexture = [this, &path, &materialPath, &mat](const std::string& textureName, MaterialTextureBit bit,
@@ -888,10 +857,7 @@ std::vector<uint32_t> Scene::loadFromOBJ(const std::filesystem::path& path, cons
 
         setTexture(material.diffuse_texname, MaterialTextureBit::BaseColor, mat.baseColorTexturePath);
 
-        // MTL keeps roughness and metallic in separate maps while glTF packs them into the green and blue channels of
-        // one. A grayscale map_Pr lands in the green channel correctly on its own, but a separate map_Pm cannot follow
-        // it into the blue channel without combining the two images. map_Ks is no substitute, being a specular colour
-        // rather than either channel, and has already been folded into the factors above.
+        // A grayscale map_Pr works as a glTF metallic-roughness texture, but a separate map_Pm would need to be packed
         setTexture(material.roughness_texname, MaterialTextureBit::MetallicRoughness, mat.metallicRoughnessTexturePath);
         if (!material.metallic_texname.empty() && material.metallic_texname != material.roughness_texname) {
             Log::Warning("Material {}: map_Pm ({}) is in an image of its own and cannot be packed with map_Pr, so the "
@@ -903,8 +869,7 @@ std::vector<uint32_t> Scene::loadFromOBJ(const std::filesystem::path& path, cons
         setTexture(material.emissive_texname, MaterialTextureBit::Emissive, mat.emissiveTexturePath);
         setTexture(material.normal_texname, MaterialTextureBit::Normal, mat.normalTexturePath);
 
-        // MTL has no alpha mode. A dissolve below one asks for blending, and a base color texture that carries alpha is
-        // conventionally a cutout, which is how OBJ foliage and fences are authored.
+        // MTL has no alpha mode, so blend if dissolve is below one and treat a base color texture's alpha as a cutout
         if (material.dissolve < 1.0f) {
             mat.params.alphaMode = static_cast<uint32_t>(AlphaMode::Blend);
         } else if (mat.params.hasTexture & static_cast<uint32_t>(MaterialTextureBit::BaseColor)) {
@@ -1017,9 +982,7 @@ std::vector<uint32_t> Scene::loadFromGLTF(const std::filesystem::path& path)
                     Vertex& vertex = newMesh.vertices[i];
                     vertex.tangent = glm::vec3(tangents[i * 4 + 0], tangents[i * 4 + 1], tangents[i * 4 + 2]);
 
-                    // glTF puts the handedness of the frame in the tangent's w. It applies to the binormal as the
-                    // file parameterises V, and V was flipped above, which reverses the direction the binormal runs
-                    // in and so the sign it needs here.
+                    // The handedness is in w, negated since V was flipped
                     const float handedness = -tangents[i * 4 + 3];
                     vertex.binormal = glm::cross(vertex.normal, vertex.tangent) * handedness;
                 }
@@ -1108,8 +1071,7 @@ std::vector<uint32_t> Scene::loadFromGLTF(const std::filesystem::path& path)
             mat.params.alphaMode = static_cast<uint32_t>(AlphaMode::Blend);
         }
 
-        // Captured by reference, the model in particular: copying it would deep copy every buffer in the file, once
-        // per material
+        // Capture by reference to avoid copying the model
         auto setTexture = [this, &path, &model](std::unordered_map<std::string, ptr<Texture>>& loadedTextures,
                                                 int textureIndex, ptr<Texture> pMissingTexture,
                                                 std::string& textureKey) {

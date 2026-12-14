@@ -12,7 +12,7 @@ namespace Mandrill
         bool intersects(const AABB& aabb) const
         {
             if (aabb.empty()) {
-                return false; // Nothing to draw, so nothing to keep
+                return false;
             }
 
             for (const auto& plane : planes) {

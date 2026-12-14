@@ -148,7 +148,7 @@ namespace Mandrill
         /// <param name="srcStage">Stage the barrier has to wait for</param>
         /// <param name="srcAccess">Type of access the barrier has to wait for</param>
         /// <param name="dstStage">Stage when the barrier has to be finished</param>
-        /// <param name="dstAccess">Type of access the barrer must be ready for when finished</param>
+        /// <param name="dstAccess">Type of access the barrier must be ready for when finished</param>
         /// <param name="oldLayout">Old image layout</param>
         /// <param name="newLayout">New image layout</param>
         /// <param name="pSubresourceRange">Subresource range to use, or nullptr</param>
@@ -189,8 +189,7 @@ namespace Mandrill
         }
 
         /// <summary>
-        /// Create a buffer barrier. Use this to order accesses to a buffer that is written by one stage and read by
-        /// another, such as a storage buffer that a compute shader updates before a vertex shader reads it.
+        /// Create a buffer barrier.
         /// </summary>
         /// <param name="cmd">Command buffer to use</param>
         /// <param name="buffer">Buffer to place the barrier on</param>
@@ -288,7 +287,7 @@ namespace Mandrill
         }
 
         /// <summary>
-        /// Aligne a value to a given alignment.
+        /// Align a value to a given alignment.
         /// </summary>
         /// <param name="value">Value to align</param>
         /// <param name="alignment">Alignment to use</param>
@@ -299,7 +298,7 @@ namespace Mandrill
         }
 
         /// <summary>
-        /// Return a random value from the interval [0.0, 1.0)
+        /// Return a random value from the interval [0.0, 1.0).
         /// </summary>
         /// <param name="reset">If true, the random seed is reset</param>
         /// <returns>A random value</returns>

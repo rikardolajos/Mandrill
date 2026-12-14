@@ -175,8 +175,7 @@ void Device::createInstance()
     uint32_t n;
     std::vector<const char*> extensions;
 
-    // A headless device presents to nothing, so it needs no surface extensions from GLFW (and GLFW does not even
-    // have to be initialized)
+    // A headless device needs no surface extensions from GLFW
     if (!isHeadless()) {
         const char** tmp = glfwGetRequiredInstanceExtensions(&n);
 
@@ -457,9 +456,7 @@ void Device::createDevice(const std::vector<const char*>& extensions, VkPhysical
     };
     vkGetPhysicalDeviceFeatures2(mPhysicalDevice, &supported2);
 
-    // Mandrill itself depends on the required features, so a device without them cannot be used. The optional ones
-    // are only needed by some shaders and pipelines, and are enabled when the device supports them; Apple GPUs, for
-    // example, have neither geometry shaders nor wide lines.
+    // Required features are needed by Mandrill, optional ones are only enabled if supported
     std::vector<const char*> missingRequired;
     std::vector<const char*> missingOptional;
 
@@ -546,7 +543,7 @@ void Device::createDevice(const std::vector<const char*>& extensions, VkPhysical
 
     features2.pNext = &vk14Features;
 
-    // Features passed in by the caller replace the default ones, so only report on the defaults when they are used
+    // Only report on the default features, features from the caller replace them
     if (!pFeatures) {
         auto join = [](const std::vector<const char*>& names) {
             std::string joined;

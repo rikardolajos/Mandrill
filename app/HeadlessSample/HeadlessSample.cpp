@@ -2,12 +2,11 @@
 
 using namespace Mandrill;
 
-/// This is SampleApp without a window: the same rotating textured billboard, rendered by a device that has no
-/// surface, no swapchain and no GUI, and written to a PNG file when the last frame is done.
+/// SampleApp without a window. Renders the same textured billboard on a headless device and saves the last frame to a
+/// PNG file.
 ///
-/// Note that this class does not inherit App. App owns the window, the GLFW callbacks and the ImGUI context, and a
-/// headless device has none of those, so the setup that App would have driven lives here instead, together with a
-/// render loop of its own built on Helpers::cmdBegin() and Helpers::cmdEnd().
+/// This class does not inherit App, since App requires a window. Frames are recorded with Helpers::cmdBegin() and
+/// Helpers::cmdEnd() instead of through a swapchain.
 class HeadlessSample
 {
 public:
@@ -65,15 +64,12 @@ public:
     {
         Log::Info("=== Mandrill {} (headless) ===", MANDRILL_VERSION_STRING);
 
-        // Create a Vulkan instance and device. Passing no window gives a headless device: no surface is created, the
-        // swapchain extension is left out, and GLFW is never initialized. Nothing is presented, so frames are never
-        // in flight with each other and one copy of every per-frame resource is enough.
+        // Create a headless Vulkan instance and device, which only needs one frame in flight
         uint32_t framesInFlightCount = 1;
         mpDevice = make_ptr<Device>(nullptr, std::vector<const char*>(), nullptr,
                                     std::numeric_limits<uint32_t>::max(), framesInFlightCount);
 
-        // Without a swapchain there is nothing that decides the resolution and the format, so the pass is given both.
-        // Its attachments are the images that the app renders into and later reads back.
+        // Create a pass with explicit resolution and format, since there is no swapchain
         VkExtent2D extent = {.width = width, .height = height};
         uint32_t colorAttachmentCount = 1;
         bool depthAttachment = true;
@@ -123,7 +119,7 @@ public:
             render();
         }
 
-        // A pass leaves its output transitioned for transfer, which is what saving it expects
+        // Save the output of the last frame
         mpPass->getOutput()->saveToPNG(output);
     }
 
@@ -132,7 +128,7 @@ private:
     {
         mAngle += mRotationSpeed * delta;
 
-        // There is no window to poll for input, so the camera only has to refresh its matrices
+        // No input to handle without a window
         mpCamera->update();
 
         glm::mat4 model = glm::rotate(glm::mat4(1.0f), mAngle, glm::vec3(0.0f, 1.0f, 0.0f));
@@ -142,8 +138,7 @@ private:
 
     void render()
     {
-        // A one-time command buffer takes the place of the one the swapchain hands out. Helpers::cmdEnd() submits it
-        // and waits for the queue to go idle, so the next frame is free to reuse every resource.
+        // One-time command buffer instead of the swapchain's, cmdEnd() waits for the queue to go idle
         VkCommandBuffer cmd = Helpers::cmdBegin(mpDevice);
 
         // Prepare rasterizer
@@ -169,7 +164,7 @@ private:
         // Draw mesh
         vkCmdDrawIndexed(cmd, count(mIndices), 1, 0, 0, 0);
 
-        // There is nothing to present to, so the pass only transitions its output for the read-back
+        // Transition the output for the read-back
         mpPass->end(cmd);
 
         // Submit command buffer to rasterizer
@@ -198,12 +193,12 @@ private:
 
 int main(int argc, char* argv[])
 {
-    // Resolution and frame count on the command line, since there is no window to resize and no key to press to stop
+    // Usage: HeadlessSample [width] [height] [frame count]
     uint32_t width = argc > 1 ? static_cast<uint32_t>(std::atoi(argv[1])) : 1280;
     uint32_t height = argc > 2 ? static_cast<uint32_t>(std::atoi(argv[2])) : 720;
     uint32_t frameCount = argc > 3 ? static_cast<uint32_t>(std::atoi(argv[3])) : 60;
 
-    // The frames are not paced against the wall clock here, so the time step is picked rather than measured
+    // Fixed time step
     float delta = 1.0f / 60.0f;
 
     try {

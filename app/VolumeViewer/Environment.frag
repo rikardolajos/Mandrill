@@ -17,7 +17,7 @@ layout(set = 0, binding = 0) uniform CameraUniformDynamic {
 
 layout(set = 1, binding = 0) uniform sampler2D environmentMap;
 
-// Must match the push constant block in RayMarcher.frag so that the pipeline layouts stay compatible
+// Must match the push constants in RayMarcher.frag
 layout(push_constant) uniform PushConstant {
     mat4 model_inv;
     vec3 gridMin;
@@ -45,7 +45,7 @@ vec3 tonemapACES(vec3 x)
     return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
 }
 
-// The swapchain is a UNORM format, so the sRGB transfer function has to be applied here
+// Apply sRGB, since the swapchain is UNORM
 vec3 linearToSrgb(vec3 c)
 {
     return mix(12.92 * c, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, greaterThan(c, vec3(0.0031308)));

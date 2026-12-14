@@ -2,9 +2,7 @@
 
 using namespace Mandrill;
 
-// A deferred renderer with a bloom chain, put together as a render graph. The graph owns every image the frame is
-// built from and works out the order of the passes, the layout transitions and the barriers between them, so the app
-// only says which resources each pass reads and writes and what to draw.
+// Deferred renderer with bloom, using a render graph to order the passes and handle the transitions between them
 class RenderGraphApp : public App
 {
 public:
@@ -44,12 +42,11 @@ public:
         // Create scene
         mpScene = mpDevice->createScene();
 
-        // Describe every image the frame is built from
+        // Add the images used by the passes
         mpGraph = mpDevice->createRenderGraph();
         addGraphResources();
 
-        // Add the passes in an order that is not the order they run in, since it is the resources a pass reads and
-        // writes that decide where it ends up, not when it was added
+        // Add the passes out of order, the graph sorts them by their inputs and outputs
         mpGraph->addPass("Composite", {"hdr", "bloom", "position", "normal", "albedo"}, {"output"},
                          [this](VkCommandBuffer cmd) { compositePass(cmd); });
         mpGraph->addPass("Blur vertical", {"bloomHorizontal"}, {"bloom"},
@@ -66,7 +63,7 @@ public:
         // Create the passes that render into the graph's resources
         createPasses();
 
-        // Create the shaders, one per pass, where the two blurs share the source but not the resources they read
+        // Create one shader per pass, the two blurs share the same source
         std::vector<ShaderDesc> shaderDesc;
         shaderDesc.emplace_back("RenderGraph/GBuffer.vert", "main", VK_SHADER_STAGE_VERTEX_BIT);
         shaderDesc.emplace_back("RenderGraph/GBuffer.frag", "main", VK_SHADER_STAGE_FRAGMENT_BIT);
@@ -123,7 +120,7 @@ public:
         mpScene->createDescriptors(mpCamera);
         mpScene->syncToDevice();
 
-        // Initialize GUI, which is drawn by the pass that produces the final image
+        // Initialize GUI in the final pass
         App::createGUI(mpDevice, mpCompositePass);
     }
 
@@ -147,7 +144,7 @@ public:
         if (mpSwapchain->recreated()) {
             mpCamera->setAspectRatio(mpSwapchain->getAspectRatio());
 
-            // Adding the resources again at the new extent and compiling again recreates them
+            // Add the resources again with the new extent and recompile
             addGraphResources();
             mpGraph->compile();
 
@@ -158,10 +155,10 @@ public:
         // Acquire frame from swapchain
         VkCommandBuffer cmd = mpSwapchain->acquireNextImage();
 
-        // Record every pass of the graph, in the order the graph resolved
+        // Record all passes of the graph
         mpGraph->execute(cmd);
 
-        // The output resource was declared with a final layout of transfer source, so it is ready to be presented
+        // The output is already in transfer source layout
         mpSwapchain->present(cmd, mpGraph->getResource("output"));
     }
 
@@ -225,8 +222,7 @@ private:
     {
         VkExtent2D extent = mpSwapchain->getExtent();
 
-        // The G-buffer attachments are written as color attachments and read back as storage images, so they are
-        // declared with both usages and the graph transitions them accordingly
+        // G-buffer attachments are also read as storage images
         const VkImageUsageFlags attachmentAndStorage =
             VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_STORAGE_BIT;
 
@@ -240,7 +236,7 @@ private:
         mpGraph->addResource("bloomHorizontal", VK_FORMAT_R16G16B16A16_SFLOAT, extent, attachmentAndStorage);
         mpGraph->addResource("bloom", VK_FORMAT_R16G16B16A16_SFLOAT, extent, attachmentAndStorage);
 
-        // The final image leaves the graph as a blit into the swapchain image
+        // The final image is blitted to the swapchain
         mpGraph->addResource("output", mpSwapchain->getImageFormat(), extent,
                              VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT,
                              VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
@@ -269,7 +265,7 @@ private:
         mpCompositePass->update({mpGraph->getResource("output")}, nullptr);
     }
 
-    // Attach the graph's images to the shaders that read them, by the name they have in the shader
+    // Attach the graph's images to the shaders that read them
     void setShaderResources()
     {
         auto pLightingShader = mPipelines[LIGHTING_PASS]->getShader();
@@ -321,7 +317,7 @@ private:
     {
         bool horizontal = pipelineIndex == BLUR_HORIZONTAL_PASS;
 
-        // The horizontal blur is the one that extracts the bright parts, the vertical one blurs what it produced
+        // The horizontal blur also extracts the bright parts
         BlurPushConstants pushConstants = {
             .horizontal = horizontal ? 1 : 0,
             .threshold = horizontal ? mBloomThreshold : 0.0f,

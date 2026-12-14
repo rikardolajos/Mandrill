@@ -14,8 +14,7 @@ layout(push_constant) uniform PushConstant {
 // Gaussian weights for a 9-tap separable blur
 const float weights[5] = float[](0.227027, 0.194594, 0.121621, 0.054054, 0.016216);
 
-// Everything above the threshold, which is how the first of the two blurs extracts the bright parts. A threshold of
-// zero leaves the image alone, which is what the second blur wants.
+// Keep what is above the threshold, a threshold of zero keeps everything
 vec3 brightPart(ivec2 coord) {
     vec3 color = imageLoad(inImage, clamp(coord, ivec2(0), imageSize(inImage) - 1)).rgb;
     return max(color - vec3(pushConstant.threshold), vec3(0.0));

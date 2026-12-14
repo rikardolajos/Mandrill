@@ -109,7 +109,7 @@ namespace Mandrill
         MANDRILL_API void write(VkCommandBuffer cmd, VkImage image);
 
         /// <summary>
-        /// Transition and image for reading from.
+        /// Transition an image for reading from.
         /// </summary>
         /// <param name="cmd">Command buffer to use</param>
         /// <param name="image">Image to transition</param>

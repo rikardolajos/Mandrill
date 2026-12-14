@@ -11,13 +11,8 @@ namespace Mandrill
     /// <summary>
     /// Environment map stored as a lat-long texture, together with a distribution for importance sampling it.
     ///
-    /// A renderer that samples light directions uniformly will rarely hit a small bright region such as a sun, and the
-    /// few paths that do hit it carry an enormous weight. That shows up as fireflies. The distribution built here lets
-    /// directions be sampled proportionally to the radiance arriving from them instead, which removes that variance.
-    ///
     /// The distribution is piecewise-constant over the texels, weighted by luminance and by the sine of the polar
-    /// angle (the latter because rows near the poles cover less solid angle). It is exposed as two storage buffers
-    /// holding cumulative distribution functions, both normalized to [0, 1]:
+    /// angle. It is stored in two buffers holding cumulative distribution functions, both normalized to [0, 1]:
     /// <list type="bullet">
     /// <item>A marginal CDF over the rows, holding height + 1 values.</item>
     /// <item>A conditional CDF over the texels within each row, holding height * (width + 1) values, where the CDF of
@@ -30,10 +25,7 @@ namespace Mandrill
         MANDRILL_NON_COPYABLE(EnvironmentMap)
 
         /// <summary>
-        /// Create an environment map from a file. Use a floating-point format to keep the dynamic range of HDR files,
-        /// which is what makes importance sampling worthwhile in the first place.
-        ///
-        /// Note that the file is read twice, once for the texture and once for the sampling distribution.
+        /// Create an environment map from a file. Use a floating-point format to keep the dynamic range of HDR files.
         /// </summary>
         /// <param name="pDevice">Device to use</param>
         /// <param name="path">Path to environment map file</param>
@@ -42,8 +34,7 @@ namespace Mandrill
                                     VkFormat format = VK_FORMAT_R32G32B32A32_SFLOAT);
 
         /// <summary>
-        /// Create a uniform white environment map of a single texel. Useful as a placeholder before a map has been
-        /// loaded, so that descriptors can be created and bound regardless.
+        /// Create a uniform white environment map of a single texel, to use as a placeholder.
         /// </summary>
         /// <param name="pDevice">Device to use</param>
         MANDRILL_API EnvironmentMap(ptr<Device> pDevice);

@@ -25,8 +25,7 @@ void ComputePipeline::recreate()
 
 void ComputePipeline::dispatch(VkCommandBuffer cmd, uint32_t workItemsX, uint32_t workItemsY, uint32_t workItemsZ)
 {
-    // Round up so that every work item is covered, which leaves the invocations past the end for the shader to guard
-    // against
+    // Round up to whole workgroups, the shader has to guard against invocations past the end
     uint32_t groupCountX = (workItemsX + mLocalSize.x - 1) / mLocalSize.x;
     uint32_t groupCountY = (workItemsY + mLocalSize.y - 1) / mLocalSize.y;
     uint32_t groupCountZ = (workItemsZ + mLocalSize.z - 1) / mLocalSize.z;
@@ -64,8 +63,7 @@ void ComputePipeline::createPipeline()
         return;
     }
 
-    // The dispatch is given in work items, so the local size has to be known. It is reflected from the shader, and
-    // is only available once the shader has been loaded, so it is picked up on every (re)creation.
+    // Local size from reflection, needed to convert work items to workgroups in dispatch()
     mLocalSize = mpShader->getLocalSize();
 
     VkComputePipelineCreateInfo ci = {

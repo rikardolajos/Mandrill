@@ -23,7 +23,7 @@ public:
     // Value of the NEE depth field that means "no limit", must match RayMarcher.frag
     static constexpr int NEE_DEPTH_UNLIMITED = 255;
 
-    // Push constants are limited to 128 bytes on some devices, hence the packing of bounces and samples
+    // Bounces and samples are packed to stay within 128 bytes
     struct PushConstant {
         glm::mat4 inverseModel;
         glm::vec3 gridMin;
@@ -109,8 +109,7 @@ public:
         mpEnvironmentMapPipeline->getShader()->setResource("camera", mpCamera->getUniformBuffer());
         mpRayMarchingPipeline->getShader()->setResource("camera", mpCamera->getUniformBuffer());
 
-        // Environment maps are loaded into a float format to keep the dynamic range of HDR files. Prefer full float,
-        // but fall back to half float if the device cannot filter it.
+        // Use a float format for environment maps, half float if the device cannot filter full float
         mEnvironmentMapFormat = Helpers::findSupportedFormat(
             mpDevice, {VK_FORMAT_R32G32B32A32_SFLOAT, VK_FORMAT_R16G16B16A16_SFLOAT}, VK_IMAGE_TILING_OPTIMAL,
             VK_FORMAT_FEATURE_SAMPLED_IMAGE_FILTER_LINEAR_BIT);
@@ -138,8 +137,7 @@ public:
         if (!keyboardCapturedByGUI() && !mouseCapturedByGUI()) {
             mpCamera->update(mpWindow, delta, getCursorDelta());
         } else {
-            // Still refresh the uniforms, otherwise a resize while the GUI holds the input focus would never
-            // reach the shader with the new projection matrix
+            // Update the uniforms anyway, the projection may have changed
             mpCamera->update();
         }
     }
@@ -149,7 +147,7 @@ public:
         // Check if camera matrix and attachments need to be updated
         if (mpSwapchain->recreated()) {
             mpCamera->setAspectRatio(mpSwapchain->getAspectRatio());
-            // update() ran before the swapchain was recreated, so push the new projection for this frame too
+            // update() ran before the swapchain was recreated
             mpCamera->update();
             mpPass->update(mpSwapchain->getExtent());
             // The accumulation buffer must match the new resolution
@@ -374,12 +372,12 @@ public:
                 }
             }
 
-            // Display settings do not affect the accumulated radiance, so they must not reset it
+            // Display settings, which do not reset the accumulation
             ImGui::SeparatorText("Display");
             ImGui::Checkbox("Tonemap", &mTonemap);
             ImGui::DragFloat("Exposure", &mExposure, 0.01f, 0.0f, 100.0f);
 
-            // This one changes what is written into the accumulation buffer, so it does reset it
+            // Changes what is accumulated, so reset
             resetAccum |= ImGui::Checkbox("Show truncated paths", &mDebugTruncation);
             if (ImGui::IsItemHovered()) {
                 ImGui::SetTooltip("Show the fraction of paths that ran out of bounces instead of the image. Black "
@@ -435,8 +433,7 @@ private:
         mpRayMarchingPipeline->getShader()->setResource("accumImage", mpAccumImage);
     }
 
-    // Attaches the environment map, and the distribution used to importance sample it, to both shaders. Falls back
-    // to the white placeholder until a map has been loaded.
+    // Attach the environment map and its sampling distribution, or the white placeholder if none is loaded
     void setEnvironmentMapResources()
     {
         auto pEnvMap = mpEnvironmentMap ? mpEnvironmentMap : mpDummyEnvironmentMap;
@@ -486,12 +483,12 @@ private:
     bool mEnvironmentLight = true;
     bool mHenyeyGreenstein = true;
     float mPhaseG = 0.6f;
-    // Water droplets absorb almost nothing in the visible range; a value like 0.95 renders a cloud as dark smoke
+    // Close to one for clouds, lower values look like smoke
     float mAlbedo = 0.999f;
     float mEnvIntensity = 1.0f;
     int mMaxBounces = 256;
     int mSamplesPerFrame = 1;
-    // Shadow rays deep inside a dense volume are blocked anyway, so tracing them everywhere is mostly wasted work
+    // Limit shadow rays to the first scattering events, deeper ones are mostly blocked
     int mNeeDepth = 16;
 
     // Display settings

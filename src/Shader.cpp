@@ -99,8 +99,7 @@ static bool compile(const std::filesystem::path& input, const std::filesystem::p
     options.SetWarningsAsErrors();
     options.SetOptimizationLevel(shaderc_optimization_level_zero);
 #else
-    // Debug information is kept even when optimizing, because the descriptor reflection identifies dynamic buffers
-    // by their block type name and the optimizer strips those names away otherwise
+    // Keep debug information, which is needed to find dynamic buffers by their block type name
     options.SetGenerateDebugInfo();
     options.SetOptimizationLevel(shaderc_optimization_level_performance);
 #endif
@@ -195,7 +194,7 @@ static void findDependenciesAndCompile(const std::filesystem::path& input, VkSha
     compile(src, dst, stageFlag);
 }
 
-// Read SPIR-V from file. The returned vector holds words, so its size() is a word count, not a byte count.
+// Read SPIR-V from file as 32-bit words
 static std::vector<uint32_t> readSpirv(const std::filesystem::path& src)
 {
     std::filesystem::path dst = src;
@@ -309,8 +308,7 @@ void Shader::reload()
 
     Check::Vk(vkDeviceWaitIdle(mpDevice->getDevice()));
 
-    // The sets were allocated against layouts that are about to be destroyed. The attached resources are kept and
-    // will be written into freshly allocated sets on the next bind.
+    // The sets are allocated again on the next bind, the attached resources are kept
     destroyDescriptorPools();
 
     vkDestroyPipelineLayout(mpDevice->getDevice(), mPipelineLayout, nullptr);
@@ -343,8 +341,7 @@ void Shader::createShader()
     for (size_t i = 0; i < mModules.size(); i++) {
         auto spirv = readSpirv(mSrcFilenames[i]);
         if (spirv.empty()) {
-            // Leave the stage empty rather than feeding an invalid module to the pipeline. Clearing matters on
-            // reload(), where these still hold the previous load's module and reflection.
+            // Clear the stage, it can hold the previous module after reload()
             Log::Error("Skipping shader stage {}, no SPIR-V was loaded", mSrcFilenames[i].string());
             mModules[i] = VK_NULL_HANDLE;
             mReflections[i].reset();
@@ -362,8 +359,7 @@ void Shader::createShader()
         };
     }
 
-    // Collect descriptor set layouts. Both maps are indexed by set, and then keyed on the binding number. Binding
-    // numbers are not necessarily contiguous, so they cannot be used as indices into a vector.
+    // Collect descriptor set layouts, keyed on binding number since bindings do not have to be contiguous
     std::vector<std::map<uint32_t, SpvReflectDescriptorBinding*>> descriptorSets;
     std::vector<VkShaderStageFlags> stageFlags;
     std::vector<std::map<uint32_t, uint32_t>> bindingCount;
@@ -414,8 +410,7 @@ void Shader::createShader()
     }
 
     auto getType = [](SpvReflectDescriptorBinding* binding) -> VkDescriptorType {
-        // Block type names only survive if the SPIR-V kept its debug information. Without them the *Dynamic naming
-        // convention cannot be detected, so a dynamic buffer would silently end up as a regular one.
+        // Block type names require debug information, without them *Dynamic buffers cannot be detected
         const char* pTypeName = binding->block.type_description ? binding->block.type_description->type_name : nullptr;
 
         if (!pTypeName && (binding->descriptor_type == SPV_REFLECT_DESCRIPTOR_TYPE_UNIFORM_BUFFER ||
@@ -449,12 +444,11 @@ void Shader::createShader()
     mDynamicBindings.resize(descriptorSets.size());
     mReportedDynamicBindings.clear();
 
-    // Resources are looked up by name, and the pool has to be able to serve every binding the shader declares
+    // Resource names and pool sizes
     mResourceInfos.clear();
     std::map<VkDescriptorType, uint32_t> poolCounts;
 
-    // Registers a name so that setResource() can find the binding. Blocks declared without an instance name have no
-    // variable name, and are reachable through their block type name instead.
+    // Blocks without an instance name are registered by their block type name
     auto registerName = [&](const char* pName, const ResourceInfo& info) {
         if (!pName || !pName[0]) {
             return;
@@ -469,10 +463,9 @@ void Shader::createShader()
 
     for (uint32_t i = 0; i < count(descriptorSets); i++) {
         std::vector<VkDescriptorSetLayoutBinding> bindings;
-        // The map is keyed on binding number, so this visits the bindings in the order Vulkan expects the dynamic
-        // offsets to be given in
+        // Ascending binding order, which is also the order of the dynamic offsets
         for (auto& [bindingNumber, binding] : descriptorSets[i]) {
-            // A count is missing only if the binding was rejected above, in which case an error has been logged already
+            // Only missing if the binding was rejected above
             auto found = bindingCount[i].find(bindingNumber);
             VkDescriptorType type = getType(binding);
             uint32_t descriptorCount = found != bindingCount[i].end() ? found->second : 1;
@@ -506,8 +499,7 @@ void Shader::createShader()
         Check::Vk(vkCreateDescriptorSetLayout(mpDevice->getDevice(), &ci, nullptr, &mDescriptorSetLayouts[i]));
     }
 
-    // Prepare descriptor set storage. A pool holds several generations of every set, so that resources can be
-    // reattached a number of times before another pool is needed.
+    // A pool holds several copies of every set, so that resources can be reattached
     mDescriptorSets.assign(descriptorSets.size(), VK_NULL_HANDLE);
     mSetDirty.assign(descriptorSets.size(), true);
 
@@ -565,8 +557,7 @@ glm::uvec3 Shader::getLocalSize() const
                 continue;
             }
 
-            // A local size given by specialization constants is not known to the reflection, and would come back as
-            // zero. Report it rather than handing back a size that cannot be divided by.
+            // Reflection reports zero for a local size set by specialization constants
             if (entryPoint.local_size.x == 0 || entryPoint.local_size.y == 0 || entryPoint.local_size.z == 0) {
                 Log::Error("Local size of {} could not be reflected. Declare it with literal values in the shader.",
                            mSrcFilenames[i].string());
@@ -637,7 +628,7 @@ void Shader::setResource(const std::string& name, ptr<DynamicBuffer> pBuffer)
                      name);
     }
 
-    // The descriptor covers a single copy and the dynamic offset picks which one, so it is written at offset zero
+    // Written at offset zero, the dynamic offset selects the copy
     BoundResource resource;
     resource.pBuffer = pBuffer->getBuffer();
     resource.offset = 0;
@@ -753,7 +744,7 @@ VkDescriptorSet Shader::allocateDescriptorSet(uint32_t set)
     VkDescriptorSet descriptorSet = VK_NULL_HANDLE;
     VkResult result = vkAllocateDescriptorSets(mpDevice->getDevice(), &ai, &descriptorSet);
 
-    // Older sets are kept alive on purpose, so a pool runs out after enough reattachments and another is added
+    // Add another pool when the current one runs out
     if (result == VK_ERROR_OUT_OF_POOL_MEMORY || result == VK_ERROR_FRAGMENTED_POOL) {
         createDescriptorPool();
         ai.descriptorPool = mDescriptorPools.back();
@@ -768,7 +759,7 @@ void Shader::updateDescriptorSet(uint32_t set)
 {
     std::vector<VkWriteDescriptorSet> writes;
 
-    // The writes point into these, and a deque never moves what it already holds
+    // Deques, since the writes point into them
     std::deque<VkDescriptorBufferInfo> bufferInfos;
     std::deque<std::vector<VkDescriptorImageInfo>> imageInfos;
     std::deque<VkWriteDescriptorSetAccelerationStructureKHR> accelerationStructureInfos;
@@ -888,8 +879,7 @@ std::vector<uint32_t> Shader::getDynamicOffsets(uint32_t set, uint32_t frameInFl
             continue;
         }
 
-        // Nothing to pick a copy from, so the descriptor is bound at its own offset. Harmless for frame zero, but
-        // any other frame asked for something that cannot be delivered and would silently render stale data.
+        // No per-frame copies, which is only correct for frame zero
         if (frameInFlightIndex != 0) {
             uint64_t key = (static_cast<uint64_t>(set) << 32) | binding;
             if (mReportedDynamicBindings.insert(key).second) {
@@ -938,7 +928,7 @@ void Shader::bindSet(VkCommandBuffer cmd, VkPipelineBindPoint bindPoint, uint32_
                      const std::vector<uint32_t>& dynamicOffsets)
 {
     if (mSetDirty[set]) {
-        // A set that is still being read by a frame in flight is left alone, a new one is taken instead
+        // Take a new set, the old one can still be in use by a frame in flight
         mDescriptorSets[set] = allocateDescriptorSet(set);
         updateDescriptorSet(set);
         mSetDirty[set] = false;
@@ -954,8 +944,7 @@ void Shader::bindSet(VkCommandBuffer cmd, VkPipelineBindPoint bindPoint, uint32_
 
 void Shader::bindResources(VkCommandBuffer cmd, VkPipelineBindPoint bindPoint)
 {
-    // Only sets that actually have something attached are bound, so that a shader can be used before every set has
-    // been filled in
+    // Only bind sets that have resources attached
     std::set<uint32_t> setsWithResources;
     for (const auto& [name, resource] : mResources) {
         auto found = mResourceInfos.find(name);

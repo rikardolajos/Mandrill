@@ -62,7 +62,8 @@ namespace Mandrill
     }}};
 
     /// <summary>
-    /// Configuration structure for creating a pipeline. This stucture will default to common settings if not specified.
+    /// Configuration structure for creating a pipeline. This structure will default to common settings if not
+    /// specified.
     /// </summary>
     struct PipelineDesc {
 
@@ -125,7 +126,7 @@ namespace Mandrill
         float depthBiasClamp = 0.0f;
 
         /// <summary>
-        /// Depth biase slope factor. Defaults to 1.0f.
+        /// Depth bias slope factor. Defaults to 1.0f.
         /// </summary>
         float depthBiasSlopeFactor = 1.0f;
 
@@ -235,9 +236,7 @@ namespace Mandrill
 
         /// <summary>
         /// Dynamic states in addition to the ones every pipeline has (cull mode, front face, viewport, scissor and line
-        /// width). For example VK_DYNAMIC_STATE_FRAGMENT_SHADING_RATE_KHR, which is then set per draw with
-        /// vkCmdSetFragmentShadingRateKHR. The device must have been created with the extension and feature a state
-        /// belongs to. Defaults to none.
+        /// width). The device must support them. Defaults to none.
         /// </summary>
         std::vector<VkDynamicState> dynamicStates;
 

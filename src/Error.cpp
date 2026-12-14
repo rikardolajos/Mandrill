@@ -68,7 +68,7 @@ void Check::GLFW(const std::source_location loc)
         return;
     }
 
-    // A newer GLFW than the table above knows about will report a code that is out of range
+    // A newer GLFW can report codes that are not in the table
     size_t index = static_cast<size_t>(code - GLFW_NOT_INITIALIZED);
     std::string name = index < std::size(GLFWErrors) ? std::string(GLFWErrors[index]) : std::format("0x{:08X}", code);
 
@@ -81,7 +81,7 @@ void Check::Vk(VkResult res, const std::source_location loc)
         return;
     }
 
-    // Vulkan gains result codes over time, so an unknown one must not be an error in the error handler itself
+    // A newer Vulkan can report codes that are not in the table
     auto found = vulkanErrors.find(res);
     std::string name = found != vulkanErrors.end() ? std::string(found->second)
                                                    : std::format("unknown VkResult {}", static_cast<int>(res));

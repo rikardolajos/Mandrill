@@ -47,17 +47,12 @@ namespace Mandrill
     /// Shader class that abstracts the handling of Vulkan shaders. This class manages shader modules and hot reloading
     /// of shader source code during execution.
     ///
-    /// Resources can be attached by the name they have in the shader, using setResource(). Which set and binding they
-    /// belong to, and which descriptor type they are, is taken from the shader reflection, so the application never
-    /// has to describe a descriptor. Call bindResources() to bind them for a draw or dispatch.
+    /// Resources are attached by name with setResource(), and the set, binding and descriptor type are taken from the
+    /// shader reflection. Call bindResources() to bind them for a draw or dispatch. Data that changes every frame
+    /// should be in a dynamic buffer that is attached once.
     ///
-    /// setResource() attaches a resource, it is not a per-frame update. Data that varies per frame or per mesh
-    /// belongs in a single buffer that is attached once and bound repeatedly with a dynamic offset.
-    ///
-    /// Attaching a DynamicBuffer tells the shader that the resource holds one copy per frame in flight, so
-    /// bindResources() can select the right copy from the frame index alone and the application never has to work out
-    /// a dynamic offset. Resources that are indexed by something other than the frame, such as a per-mesh transform,
-    /// are bound with bindResourcesWithOffsets() instead.
+    /// A DynamicBuffer with one copy per frame in flight is bound with the offset of the current frame. Resources that
+    /// are indexed by something else, such as a per-mesh transform, are bound with bindResourcesWithOffsets().
     /// </summary>
     class Shader
     {
@@ -91,14 +86,12 @@ namespace Mandrill
         MANDRILL_API ~Shader();
 
         /// <summary>
-        /// Reload shader code from disk and recompile it. Resources attached with setResource() are kept and are
-        /// resolved against the new reflection, so they do not have to be set again.
+        /// Reload shader code from disk and recompile it. Attached resources are kept.
         /// </summary>
         MANDRILL_API void reload();
 
         /// <summary>
-        /// Attach a buffer to a named resource in the shader. Whether it ends up as a uniform buffer or a storage
-        /// buffer, and where it is bound, follows from the shader.
+        /// Attach a buffer to a named resource in the shader.
         /// </summary>
         /// <param name="name">Name of the resource in the shader. Either the variable name, or the block type name
         /// for blocks that are declared without an instance name.</param>
@@ -109,9 +102,8 @@ namespace Mandrill
                                       VkDeviceSize range = VK_WHOLE_SIZE);
 
         /// <summary>
-        /// Attach a buffer that holds one copy per frame in flight to a named resource in the shader. The resource
-        /// has to be declared as a dynamic buffer in the shader, that is, its block type name has to end with
-        /// *Dynamic. bindResources() then picks this frame's copy on its own.
+        /// Attach a buffer that holds one copy per frame in flight to a named resource in the shader. The block type
+        /// name has to end with *Dynamic.
         /// </summary>
         /// <param name="name">Name of the resource in the shader. Either the variable name, or the block type name
         /// for blocks that are declared without an instance name.</param>
@@ -158,9 +150,7 @@ namespace Mandrill
         MANDRILL_API void bindResources(VkCommandBuffer cmd, VkPipelineBindPoint bindPoint);
 
         /// <summary>
-        /// Bind one descriptor set for a given frame in flight. Dynamic descriptors in the set that were attached as
-        /// a DynamicBuffer get the offset of that frame's copy, so nothing has to be worked out by the caller. A set
-        /// without dynamic descriptors ignores the frame index.
+        /// Bind one descriptor set for a given frame in flight, using that frame's copy of any DynamicBuffer.
         /// </summary>
         /// <param name="cmd">Command buffer to use</param>
         /// <param name="bindPoint">Bind point in pipeline</param>
@@ -171,9 +161,8 @@ namespace Mandrill
                                         uint32_t frameInFlightIndex = kCurrentFrameInFlight);
 
         /// <summary>
-        /// Bind one descriptor set with dynamic offsets given explicitly. Use this when a dynamic descriptor is
-        /// indexed by something the shader cannot know about, such as which mesh is being drawn; for resources that
-        /// only vary with the frame in flight, bindResources() works it out on its own.
+        /// Bind one descriptor set with explicit dynamic offsets, for dynamic descriptors that are not indexed by
+        /// frame.
         /// </summary>
         /// <param name="cmd">Command buffer to use</param>
         /// <param name="bindPoint">Bind point in pipeline</param>
@@ -224,7 +213,8 @@ namespace Mandrill
         /// <summary>
         /// Get the descriptor set layout of one set.
         /// </summary>
-        /// <returns>Vector of descriptor set layouts</returns>
+        /// <param name="set">Set index</param>
+        /// <returns>Descriptor set layout</returns>
         MANDRILL_API VkDescriptorSetLayout getDescriptorSetLayout(uint32_t set) const
         {
             return mDescriptorSetLayouts[set];
@@ -255,7 +245,7 @@ namespace Mandrill
         MANDRILL_API glm::uvec3 getLocalSize() const;
 
         /// <summary>
-        /// Get tthe pipeline layout.
+        /// Get the pipeline layout.
         /// </summary>
         /// <returns>Pipeline layout</returns>
         MANDRILL_API VkPipelineLayout getPipelineLayout() const
@@ -264,7 +254,7 @@ namespace Mandrill
         }
 
     private:
-        // A resource attached to the shader. Only the members matching the reflected descriptor type are used.
+        // A resource attached to the shader, only the members matching the descriptor type are used
         struct BoundResource {
             ptr<Buffer> pBuffer;
             VkDeviceSize offset = 0;
@@ -309,27 +299,24 @@ namespace Mandrill
         std::vector<const VkSpecializationInfo*> mSpecializationInfos;
 
         std::vector<VkDescriptorSetLayout> mDescriptorSetLayouts; // One per set
-        // Bindings of each set that are of a dynamic type, in ascending binding order, which is the order Vulkan
-        // consumes the dynamic offsets in
+        // Dynamic bindings of each set, in ascending binding order
         std::vector<std::vector<uint32_t>> mDynamicBindings;
         std::vector<VkPushConstantRange> mPushConstantRanges;
         VkPipelineLayout mPipelineLayout;
 
-        // Resources are kept keyed on name so that they survive a reload, where set and binding could change
+        // Keyed on name, since set and binding can change on reload
         std::map<std::string, ResourceInfo> mResourceInfos;
         std::map<std::string, BoundResource> mResources;
 
         std::vector<VkDescriptorSet> mDescriptorSets; // One per set, the currently written set
         std::vector<bool> mSetDirty;                  // Whether the set has to be written before the next bind
 
-        // Sets are never written in place, a new one is taken from the pool instead, so that a set still being read
-        // by a frame in flight is left untouched. Pools are only reclaimed when the shader is destroyed or reloaded.
+        // Sets are not updated in place, since a frame in flight may still use them
         std::vector<VkDescriptorPool> mDescriptorPools;
         std::vector<VkDescriptorPoolSize> mPoolSizes;
         uint32_t mMaxSetsPerPool = 0;
 
-        // Dynamic bindings that have already been reported as not selectable by frame, so that the report does not
-        // repeat itself every frame. Keyed on set and binding.
+        // Dynamic bindings already reported, keyed on set and binding
         std::set<uint64_t> mReportedDynamicBindings;
     };
 } // namespace Mandrill

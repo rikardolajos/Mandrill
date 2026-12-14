@@ -1,6 +1,6 @@
 #version 460
 
-// Not used, but declared to match the vertex input state the pipeline is created with
+// Not used, but has to match the pipeline's vertex input state
 layout(location = 0) in vec3 vertexPosition;
 layout(location = 1) in vec3 vertexNormal;
 layout(location = 2) in vec2 vertexTextureCoord;

@@ -66,14 +66,11 @@ namespace Mandrill
     };
 
     /// <summary>
-    /// Material parameters on glTF's metallic-roughness basis, which is what both loaders convert into. The factors
-    /// multiply their corresponding texture where one is present, as in glTF.
+    /// Material parameters following the glTF metallic-roughness model, with the same defaults as glTF. The factors
+    /// multiply the corresponding texture where one is present.
     ///
-    /// The defaults are glTF's own, so a material only has to set what the file actually authored.
-    ///
-    /// Note that the base color and emissive textures still load into a UNORM format, so what a shader samples from
-    /// them is sRGB encoded rather than the linear value this basis calls for. Correcting that means encoding on
-    /// output as well, since the swapchain is UNORM too.
+    /// Note that the base color and emissive textures are loaded in a UNORM format, so they are sampled as sRGB encoded
+    /// values.
     /// </summary>
     struct alignas(16) MaterialParams {
         glm::vec3 baseColor{1.0f};     ///< Diffuse reflectance where dielectric, specular colour where metallic
@@ -84,8 +81,7 @@ namespace Mandrill
         float occlusionStrength{1.0f}; ///< How far the occlusion texture is allowed to darken indirect light
         glm::vec3 emission{0.0f};      ///< Emitted radiance
         float emissiveStrength{1.0f};  ///< Multiplier on emission, letting it exceed one
-        float indexOfRefraction{1.5f}; ///< Refractive index, which also sets the specular reflectance at normal
-                                       ///< incidence
+        float indexOfRefraction{1.5f}; ///< Refractive index, which also sets the specular reflectance
         float transmission{0.0f};      ///< Fraction of the surface that refracts rather than diffusely reflects
         float alphaCutoff{0.5f};       ///< Alpha below which a Mask material is discarded
         uint32_t alphaMode{static_cast<uint32_t>(AlphaMode::Opaque)}; ///< One of AlphaMode
@@ -102,7 +98,7 @@ namespace Mandrill
         uint32_t normalTextureIndex;
     };
 
-    // The shaders declare both of these by hand, so their layout has to stay what std140 and std430 make of them
+    // Must match the std140 and std430 layouts in the shaders
     static_assert(sizeof(MaterialParams) == 80);
     static_assert(offsetof(MaterialParams, emission) == 32);
     static_assert(sizeof(MaterialDevice) == 112);
@@ -163,7 +159,7 @@ namespace Mandrill
                                  uint32_t frameInFlightIndex = kCurrentFrameInFlight) const;
 
         /// <summary>
-        /// Get bounding box of the node
+        /// Get bounding box of the node.
         /// </summary>
         /// <param name="pScene">Scene which the node belongs to</param>
         /// <returns>Axis-aligned bounding box</returns>
@@ -179,7 +175,7 @@ namespace Mandrill
         }
 
         /// <summary>
-        /// Set pipeline to use when rendering node
+        /// Set pipeline to use when rendering node.
         /// </summary>
         /// <param name="pPipeline">Pipeline to use</param>
         MANDRILL_API void setPipeline(ptr<Pipeline> pPipeline)
@@ -206,7 +202,7 @@ namespace Mandrill
         }
 
         /// <summary>
-        /// Set weather the node should be rendered or not.
+        /// Set whether the node should be rendered or not.
         /// </summary>
         /// <param name="visible">True to render the node, otherwise false</param>
         MANDRILL_API void setVisible(bool visible)
@@ -224,7 +220,7 @@ namespace Mandrill
         }
 
         /// <summary>
-        /// Get the mesh indices
+        /// Get the mesh indices.
         /// </summary>
         /// <returns>Vector of mesh indices</returns>
         MANDRILL_API std::vector<uint32_t>& getMeshIndices()
@@ -240,8 +236,7 @@ namespace Mandrill
         std::vector<uint32_t> mMeshIndices;
 
         glm::mat4 mTransform;
-        // Index of this node's first element in the scene transform buffer. The node's copy for a frame in flight is
-        // that element plus the frame index.
+        // Index of the node's transform for frame zero
         uint32_t mTransformIndex;
 
         bool mVisible;
@@ -324,21 +319,16 @@ namespace Mandrill
 
         /// <summary>
         /// Calculate sizes of buffers and allocate resources. Call this after all nodes have been added. Node
-        /// transforms get one copy per frame in flight, as the device is set up for.
+        /// transforms get one copy per frame in flight.
         /// </summary>
         MANDRILL_API void compile();
 
         /// <summary>
-        /// Attach the scene's resources to the shaders its nodes are rendered with.
+        /// Attach the scene's resources to the shaders of the node pipelines, so the pipelines have to be set before
+        /// this is called. A node can later be switched to another pipeline, as long as it uses one of the same
+        /// shaders.
         ///
-        /// Which shaders those are is taken from the pipelines the nodes carry, so every node has to have its
-        /// pipeline set before this is called. Nodes may well use different pipelines, and those pipelines may use
-        /// different shaders; each distinct shader gets the resources attached to it and a set of materials prepared
-        /// for it. Swapping a node to another pipeline afterwards is fine as long as it uses a shader that was
-        /// present here, which is the case when the pipelines only differ in state.
-        ///
-        /// Resources are matched to a shader by the name they are declared with, not by set and binding number, so
-        /// the shader decides where they end up. Declare them like this, in any set and at any binding:
+        /// Resources are matched by name, so they can be declared in any set and at any binding:
         /// <table>
         /// <caption> Resources the scene expects to find in the shader </caption>
         /// <tr><th> Name in shader <th> Contents <th> Declared as <th>
@@ -353,23 +343,16 @@ namespace Mandrill
         /// <tr><td> environmentMap <td> Environment map texture <td> sampler2D, optional
         /// </table>
         ///
-        /// The camera and the node transforms live in one buffer each that is rebound with a dynamic offset, which is
-        /// why their blocks have to be named with a *Dynamic suffix. They are bound with different offsets, so they
-        /// have to be in separate sets.
-        ///
-        /// A whole material is bound in one go for every mesh, so the material resources all have to share one set,
-        /// declared in the order they are listed above. That set is found from baseColorTexture.
-        ///
-        /// Only the environment map is optional. A shader that does not declare it simply renders without one.
+        /// The camera and mesh blocks are bound with dynamic offsets, so their names need the *Dynamic suffix and they
+        /// have to be in separate sets. The material resources have to be in one set, declared in the order listed
+        /// above. The environment map is optional.
         /// </summary>
         /// <param name="pCamera">Camera whose matrices the scene is rendered with</param>
         MANDRILL_API void createDescriptors(ptr<Camera> pCamera);
 
         /// <summary>
-        /// Attach the scene's resources to a ray-tracing shader.
-        ///
-        /// As with createDescriptors(), resources are matched by the name they are declared with rather than by set
-        /// and binding number:
+        /// Attach the scene's resources to a ray-tracing shader. As with createDescriptors(), resources are matched by
+        /// name:
         /// <table>
         /// <caption> Resources the scene expects to find in the shader </caption>
         /// <tr><th> Name in shader <th> Contents <th> Declared as <th>
@@ -383,13 +366,8 @@ namespace Mandrill
         /// <tr><td> environmentMap <td> Environment map texture <td> sampler2D, optional
         /// </table>
         ///
-        /// A buffer block needs an instance name for the scene to find it, since a block declared without one is only
-        /// reachable through its block type name. The texture array has to be sized by a specialization constant that
-        /// is set to Scene::getTextureCount().
-        ///
-        /// Nothing varies per dispatch the way a node transform varies per draw, so the scene has no bind function of
-        /// its own here. Bind everything, the scene's resources and the application's alike, with a single call to
-        /// Shader::bindResources(cmd, bindPoint) before tracing.
+        /// The buffer blocks need instance names. The texture array has to be sized by a specialization constant set to
+        /// Scene::getTextureCount(). Bind the resources with Shader::bindResources() before tracing.
         /// </summary>
         /// <param name="pShader">Shader the scene is traced with, used to attach the resources</param>
         /// <param name="pCamera">Camera whose matrices the scene is traced with</param>
@@ -494,7 +472,7 @@ namespace Mandrill
         /// <summary>
         /// Get the number of indices in a mesh.
         /// </summary>
-        /// <param name="meshIndex">Index of mesh to get the vertices from</param>
+        /// <param name="meshIndex">Index of mesh to get the indices from</param>
         /// <returns>Number of indices</returns>
         MANDRILL_API uint32_t getMeshIndexCount(uint32_t meshIndex) const
         {
@@ -522,7 +500,7 @@ namespace Mandrill
         }
 
         /// <summary>
-        /// Get the matieral index of a mesh.
+        /// Get the material index of a mesh.
         /// </summary>
         /// <param name="meshIndex">Index of the mesh to look up</param>
         /// <returns>Material index</returns>
@@ -543,18 +521,17 @@ namespace Mandrill
     private:
         friend Node;
 
-        // What the scene prepared for one of the shaders its nodes are rendered with. Materials are bound as whole
-        // sets rather than through the shader, so they have to be allocated against each shader's own layout.
+        // Descriptors for one of the shaders used by the nodes
         struct ShaderResources {
             ptr<Shader> pShader;
             uint32_t materialSet = 0;
             std::vector<ptr<Descriptor>> materialDescriptors; // One per material, indexed like mMaterials
         };
 
-        // Attach the scene's resources to one shader and prepare its materials
+        // Attach the scene's resources to a shader
         void createDescriptorsForShader(ptr<Shader> pShader, ptr<Camera> pCamera);
 
-        // What was prepared for a shader, or nullptr if the scene never saw it
+        // Returns nullptr if the shader is not used by the scene
         const ShaderResources* findShaderResources(const Shader* pShader) const;
 
         std::vector<uint32_t> loadFromOBJ(const std::filesystem::path& path,

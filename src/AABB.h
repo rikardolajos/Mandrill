@@ -5,8 +5,7 @@
 namespace Mandrill
 {
     struct AABB {
-        // An empty box: min > max, so the first expand() call sets both corners to the incoming value. Starting at
-        // (0, 0, 0) would force every box to contain the world origin.
+        // Empty box, so that the first expand() sets both corners
         glm::vec3 min = glm::vec3(std::numeric_limits<float>::max());    // Minimum corner of the bounding box
         glm::vec3 max = glm::vec3(std::numeric_limits<float>::lowest()); // Maximum corner of the bounding box
 
@@ -27,9 +26,7 @@ namespace Mandrill
             max = glm::max(max, point);
         }
 
-        // Transforming only the min and max corners is only valid for axis-aligned scale and translation. Under a
-        // rotation the transformed corners are no longer the extremes (min can even end up greater than max), so all
-        // eight corners have to be transformed and the extremes recomputed.
+        // Transform all eight corners, since a rotation changes which corners are the extremes
         void transform(const glm::mat4& transform)
         {
             if (empty()) {

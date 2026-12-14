@@ -10,8 +10,7 @@
 namespace Mandrill
 {
     /// <summary>
-    /// Configuration structure for creating a compute pipeline. A compute pipeline has no fixed-function state to
-    /// configure, so this only carries the creation flags.
+    /// Configuration structure for creating a compute pipeline.
     /// </summary>
     struct ComputePipelineDesc {
 
@@ -32,8 +31,8 @@ namespace Mandrill
     /// <summary>
     /// Compute pipeline class that manages the creation and usage of a Vulkan compute pipeline.
     ///
-    /// The shader is expected to hold a single compute stage. The local workgroup size is taken from the shader
-    /// reflection, so dispatch() can be given the number of work items and work out the group counts on its own.
+    /// The shader is expected to hold a single compute stage. The local workgroup size is reflected from the shader, so
+    /// dispatch() takes the number of work items.
     /// </summary>
     class ComputePipeline : public Pipeline
     {
@@ -61,9 +60,8 @@ namespace Mandrill
         MANDRILL_API void recreate() override;
 
         /// <summary>
-        /// Dispatch a number of work items, rounded up to whole workgroups using the local size of the shader. Use
-        /// this when the shader guards against running past the end of its work, which it has to do whenever the work
-        /// item count is not a multiple of the local size.
+        /// Dispatch a number of work items, rounded up to whole workgroups. The shader has to guard against running
+        /// past the end if the count is not a multiple of the local size.
         /// </summary>
         /// <param name="cmd">Command buffer to use</param>
         /// <param name="workItemsX">Number of work items in x</param>

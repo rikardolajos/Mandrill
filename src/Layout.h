@@ -16,9 +16,9 @@ namespace Mandrill
         /// <summary>
         /// Layout description constructor, used to create a layout.
         /// </summary>
-        /// <param name="set">Desctiptor set</param>
+        /// <param name="set">Descriptor set</param>
         /// <param name="binding">Set binding</param>
-        /// <param name="type">Descriptor tpye</param>
+        /// <param name="type">Descriptor type</param>
         /// <param name="stage">Shader stage</param>
         /// <param name="arrayCount">If descriptor array, array length</param>
         /// <returns></returns>

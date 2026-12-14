@@ -12,7 +12,7 @@ layout(set = 0, binding = 0) uniform CameraUniformDynamic {
     mat4 proj_inv;
 } camera;
 
-// The same buffer the compute shader writes to. There is no vertex input, the particle is looked up by vertex index.
+// Written by the compute shader, indexed by vertex index
 layout(std430, set = 1, binding = 0) readonly buffer Particles {
     Particle particles[];
 };

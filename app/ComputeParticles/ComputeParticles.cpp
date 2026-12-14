@@ -33,8 +33,7 @@ public:
         constexpr float twoPi = 6.283185307f;
 
         for (auto& particle : particles) {
-            // Spread the particles over a thin disc and give them a tangential velocity, so that the simulation
-            // starts out as a rotating cloud rather than a collapsing one
+            // Thin disc with tangential velocity, so the cloud starts out rotating
             float angle = twoPi * Helpers::random();
             float radius = 3.0f + 3.0f * Helpers::random();
             float height = 0.5f * (Helpers::random() - 0.5f);
@@ -67,7 +66,7 @@ public:
         auto pComputeShader = mpDevice->createShader(computeShaderDesc);
         mpComputePipeline = mpDevice->createComputePipeline(pComputeShader, ComputePipelineDesc());
 
-        // The particles are read from the storage buffer by vertex index, so there is no vertex input to describe
+        // No vertex input, the particles are read from the storage buffer by vertex index
         std::vector<VkVertexInputBindingDescription> emptyBindingDescription;
         std::vector<VkVertexInputAttributeDescription> emptyAttributeDescription;
 
@@ -103,16 +102,14 @@ public:
         mpCamera->setFov(60.0f);
         mpCamera->setAspectRatio(mpSwapchain->getAspectRatio());
 
-        // The particle state lives on the device: the compute shader writes it and the vertex shader reads it, so it
-        // never has to be touched by the host again after it has been seeded
+        // Particle buffer, written by the compute shader and read by the vertex shader
         mpParticleBuffer =
             mpDevice->createBuffer(kParticleCount * sizeof(Particle),
                                    VK_BUFFER_USAGE_TRANSFER_DST_BIT | VK_BUFFER_USAGE_STORAGE_BUFFER_BIT,
                                    VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
         setupParticles();
 
-        // Attach the resources to the names they have in the shaders. The buffer is declared without an instance
-        // name in both shaders, so it is reached through its block type name.
+        // Attach the resources to the shaders, the buffer is found by its block type name
         pComputeShader->setResource("Particles", mpParticleBuffer);
         pRenderShader->setResource("camera", mpCamera->getUniformBuffer());
         pRenderShader->setResource("Particles", mpParticleBuffer);
@@ -135,11 +132,11 @@ public:
             mpCamera->update(mpWindow, delta, getCursorDelta());
         }
 
-        // A long frame would make the integration blow up, so the time step is capped
+        // Cap the time step to keep the integration stable
         mDelta = mPaused ? 0.0f : std::min(delta, 1.0f / 30.0f);
         mTime += mDelta;
 
-        // Move the attractor along a slow figure-of-eight, so that the cloud keeps getting stirred
+        // Move the attractor along a figure-of-eight
         mAttractor = glm::vec3(4.0f * std::sin(0.7f * mTime), 2.0f * std::sin(1.4f * mTime), 4.0f * std::cos(0.7f * mTime));
     }
 
@@ -154,13 +151,12 @@ public:
         // Acquire frame from swapchain
         VkCommandBuffer cmd = mpSwapchain->acquireNextImage();
 
-        // A previous frame that is still in flight may be reading the particles, so the simulation has to wait for it
-        // before overwriting them
+        // Wait for the previous frame, which may still be reading the particles
         Helpers::bufferBarrier(cmd, mpParticleBuffer->getBuffer(), VK_PIPELINE_STAGE_2_VERTEX_SHADER_BIT,
                                VK_ACCESS_2_SHADER_STORAGE_READ_BIT, VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT,
                                VK_ACCESS_2_SHADER_STORAGE_WRITE_BIT);
 
-        // Advance the simulation. Dispatches cannot be recorded inside a pass, so this happens before it begins.
+        // Advance the simulation, before the pass since dispatches cannot be recorded inside it
         mpComputePipeline->bind(cmd);
 
         ComputePushConstant computePushConstant = {
@@ -175,10 +171,10 @@ public:
 
         mpComputePipeline->getShader()->bindResources(cmd, VK_PIPELINE_BIND_POINT_COMPUTE);
 
-        // The dispatch is given in particles, the pipeline turns it into workgroups using the local size of the shader
+        // Dispatch one invocation per particle
         mpComputePipeline->dispatch(cmd, kParticleCount);
 
-        // Let the vertex shader see what the compute shader just wrote
+        // Make the compute shader writes visible to the vertex shader
         Helpers::bufferBarrier(cmd, mpParticleBuffer->getBuffer(), VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT,
                                VK_ACCESS_2_SHADER_STORAGE_WRITE_BIT, VK_PIPELINE_STAGE_2_VERTEX_SHADER_BIT,
                                VK_ACCESS_2_SHADER_STORAGE_READ_BIT);
@@ -201,7 +197,7 @@ public:
         pShader->bindResources(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, 0);
         pShader->bindResources(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, 1);
 
-        // Draw one point per particle, the vertex shader looks each one up by its vertex index
+        // Draw one point per particle
         vkCmdDraw(cmd, kParticleCount, 1, 0, 0);
 
         // Draw GUI
@@ -265,7 +261,7 @@ public:
     }
 
 private:
-    // Both pipelines are reloaded together, so that a shader edit picks up in the simulation and the rendering alike
+    // Reload both pipelines
     std::vector<std::shared_ptr<Pipeline>> getPipelines() const
     {
         return {mpRenderPipeline, mpComputePipeline};

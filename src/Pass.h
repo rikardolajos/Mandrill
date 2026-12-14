@@ -41,7 +41,7 @@ namespace Mandrill
 
         /// <summary>
         /// Create a pass with implicit attachments, given a certain extent and format. The list of formats will create
-        /// mathcing color attachments.
+        /// matching color attachments.
         /// </summary>
         /// <param name="pDevice">Device to use</param>
         /// <param name="extent">Resolution of attachments</param>
@@ -78,7 +78,7 @@ namespace Mandrill
         MANDRILL_API void begin(VkCommandBuffer cmd);
 
         /// <summary>
-        /// Begin a pass with same clearing of the color attachments.
+        /// Begin a pass with the same clear value for all color attachments.
         /// </summary>
         /// <param name="cmd">Command buffer</param>
         /// <param name="clearColor">Clearing value for color</param>
@@ -156,7 +156,7 @@ namespace Mandrill
         }
 
         /// <summary>
-        /// Get the output image of the pass. If multi-sampling was used, the resolve images is returned, otherwise the
+        /// Get the output image of the pass. If multi-sampling was used, the resolve image is returned, otherwise the
         /// first color attachment is assumed to be the output.
         /// </summary>
         /// <returns>Pass output image</returns>
@@ -200,8 +200,7 @@ namespace Mandrill
         ptr<Image> mpDepthAttachment;
         ptr<Image> mpResolveAttachment;
 
-        /// The count the implicit attachments were created with, which is not necessarily the device's maximum.
-        /// Explicit passes do not resolve and report one sample.
+        /// Sample count of the implicit attachments, one for explicit passes.
         VkSampleCountFlagBits mSampleCount = VK_SAMPLE_COUNT_1_BIT;
     };
 } // namespace Mandrill

@@ -37,7 +37,7 @@ void main() {
     vec3 albedo = imageLoad(inAlbedo, coord).rgb;
     vec3 N = normalize(imageLoad(inNormal, coord).rgb);
 
-    // Ambient term, so that surfaces no light reaches are not completely black
+    // Ambient term
     vec3 color = 0.03 * albedo;
 
     for (int i = 0; i < LIGHT_COUNT; i++) {
@@ -46,7 +46,7 @@ void main() {
         float d = length(toLight);
         vec3 L = toLight / max(d, 0.001);
 
-        // Surfaces close to a light blow well past 1.0, which is what gives the bloom passes something to pick up
+        // Not clamped, so that the bloom passes can pick up values above 1.0
         color += pushConstant.lightIntensity * lightColors[i] * albedo * max(0.0, dot(N, L)) / (d * d);
     }
 

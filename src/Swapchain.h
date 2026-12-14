@@ -18,7 +18,7 @@ namespace Mandrill
         MANDRILL_NON_COPYABLE(Swapchain)
 
         /// <summary>
-        /// Create a new swapchain. How many frames it keeps in flight is decided by the device.
+        /// Create a new swapchain, with as many frames in flight as the device.
         /// </summary>
         /// <param name="pDevice">Device to use</param>
         MANDRILL_API Swapchain(ptr<Device> pDevice);
@@ -93,7 +93,7 @@ namespace Mandrill
         }
 
         /// <summary>
-        /// Get the current swapchain image view
+        /// Get the current swapchain image view.
         /// </summary>
         /// <returns>Current swapchain image view</returns>
         MANDRILL_API VkImageView getImageView() const
@@ -130,7 +130,7 @@ namespace Mandrill
         }
 
         /// <summary>
-        /// Get the extent (resolution) of the swapchain
+        /// Get the extent (resolution) of the swapchain.
         /// </summary>
         /// <returns>Image extent</returns>
         MANDRILL_API VkExtent2D getExtent() const
@@ -167,8 +167,7 @@ namespace Mandrill
         }
 
         /// <summary>
-        /// Get the count of the total number of frames in flight. This is the device's count, the swapchain only
-        /// follows it.
+        /// Get the number of frames in flight, as set by the device.
         /// </summary>
         /// <returns>Number of frames in flight</returns>
         MANDRILL_API uint32_t getFramesInFlightCount() const

@@ -34,7 +34,7 @@ public:
         // Calculate and allocate buffers
         mpScene->compile();
 
-        // Attach the scene's resources to the shaders of the pipelines the nodes were given
+        // Attach the scene's resources to the node shaders
         mpScene->createDescriptors(mpCamera);
 
         // Sync to GPU
@@ -94,7 +94,7 @@ public:
         if (mChangeSampler) {
             mChangeSampler = false;
 
-            // We have for all the frames in flight to be idle before changing samplers
+            // Wait for all frames in flight to be idle before changing samplers
             vkDeviceWaitIdle(mpDevice->getDevice());
             for (auto& texture : mpScene->getTextures()) {
                 texture.second->setMagFilter(mMagFilter ? VK_FILTER_NEAREST : VK_FILTER_LINEAR);

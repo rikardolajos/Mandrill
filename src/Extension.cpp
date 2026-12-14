@@ -1,8 +1,8 @@
 #include "Extension.h"
 
 /// <summary>
-/// Initate every function pointer with nullptr here. They will be assigned in the Device class once the device is
-/// instanciated.
+/// Initialize every function pointer with nullptr here. They will be assigned in the Device class once the device is
+/// created.
 /// </summary>
 
 PFN_vkCmdPushDescriptorSetKHR vkCmdPushDescriptorSetKHR = nullptr;

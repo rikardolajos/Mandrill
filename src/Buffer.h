@@ -68,7 +68,7 @@ namespace Mandrill
         }
 
         /// <summary>
-        /// Get the memory property flags
+        /// Get the memory property flags.
         /// </summary>
         /// <returns>Memory property flags</returns>
         MANDRILL_API VkMemoryPropertyFlags getProperties() const
@@ -90,7 +90,7 @@ namespace Mandrill
         }
 
         /// <summary>
-        /// If the buffer memory is host-coherent, this returns the pointor to the memory.
+        /// If the buffer memory is host-coherent, this returns the pointer to the memory.
         /// </summary>
         /// <returns>Pointer to buffer memory, or nullptr</returns>
         MANDRILL_API void* getHostMap() const

@@ -13,7 +13,7 @@ void main() {
         discard;
     }
 
-    // The particles are blended additively, so the falloff makes the dense regions glow
+    // Soft falloff, which makes dense regions glow with additive blending
     float falloff = 1.0 - radiusSquared;
     fragColor = vec4(color, falloff);
 }

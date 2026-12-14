@@ -32,16 +32,13 @@ namespace Mandrill
     /// A multi-layer perceptron that is evaluated in a shader with cooperative vector instructions
     /// (VK_NV_cooperative_vector).
     ///
-    /// The class only deals with the network itself: it reads the weights and biases from a file, converts them to
-    /// the half-precision inferencing-optimal layout the hardware wants, and puts them in device buffers. What the
-    /// inputs and the outputs of the network mean, and whether the inputs are encoded in some way before they reach
-    /// it, is entirely up to the shader that runs the inference. See app/NeuralNetwork for an example, along with the
-    /// GLSL side of this class in app/NeuralNetwork/MLP.glsl.
+    /// The weights and biases are read from file, converted to the half-precision inferencing-optimal layout and
+    /// uploaded to device buffers. The shader decides what the inputs and outputs mean. See app/NeuralNetwork for an
+    /// example, and app/NeuralNetwork/MLP.glsl for the shader side.
     ///
-    /// The network is described to the shader through specialization constants, so the shader can be written once and
-    /// compiled for whichever network was loaded. Pass getSpecializationInfo() when creating the shader.
+    /// The shape of the network is passed to the shader as specialization constants, see getSpecializationInfo().
     ///
-    /// The file format is a flat binary that app/NeuralNetwork/train.py writes:
+    /// The file format is a flat binary written by app/NeuralNetwork/train.py:
     ///
     /// <code>
     /// uint32                    version, kFileVersion
@@ -54,8 +51,7 @@ namespace Mandrill
     ///     float[biasCount]      biases
     /// </code>
     ///
-    /// This is the order PyTorch enumerates the parameters of a Sequential of Linear layers in, so writing it out is
-    /// a matter of dumping named_parameters() as they come.
+    /// This is the order of named_parameters() for a PyTorch Sequential of Linear layers.
     /// </summary>
     class MLP
     {
@@ -65,12 +61,11 @@ namespace Mandrill
         /// <summary> Version of the file format that this class reads </summary>
         static constexpr uint32_t kFileVersion = 1;
 
-        /// <summary> How many specialization constants the network is described to the shader through </summary>
+        /// <summary> Number of specialization constants describing the network </summary>
         static constexpr uint32_t kSpecializationConstantCount = 4;
 
         /// <summary>
-        /// Load a network from file. Check isValid() before using it, a network that failed to load leaves the object
-        /// empty rather than throwing.
+        /// Load a network from file. Use isValid() to check if it was loaded.
         /// </summary>
         /// <param name="pDevice">Device to use</param>
         /// <param name="path">Path to the network file</param>
@@ -82,16 +77,15 @@ namespace Mandrill
         MANDRILL_API ~MLP();
 
         /// <summary>
-        /// Attach the network to the shader that runs the inference. Which set and binding it ends up in is taken
-        /// from the shader, so only the name has to match.
+        /// Attach the network to the shader that runs the inference.
         /// </summary>
         /// <param name="pShader">Shader to attach to</param>
         /// <param name="name">Name the shader gives the block holding the buffer addresses</param>
         MANDRILL_API void attachTo(ptr<Shader> pShader, const std::string& name = "locMlp");
 
         /// <summary>
-        /// Bind the set the network lives in. Call after attachTo(). Applications that bind every set at once with
-        /// Shader::bindResources() do not need this.
+        /// Bind the descriptor set of the network. Call after attachTo(). Not needed if all sets are bound with
+        /// Shader::bindResources().
         /// </summary>
         /// <param name="cmd">Command buffer to use</param>
         /// <param name="bindPoint">Bind point in pipeline</param>
@@ -143,10 +137,8 @@ namespace Mandrill
         }
 
         /// <summary>
-        /// Get how many neurons the first layer produces. For the plain stack that the shader's mlpForward() runs,
-        /// where every hidden layer is the same width, this is the width of all of them, which is what lets the
-        /// shader run them in a loop. A network shaped differently loads with a warning and this is only its first
-        /// layer's output width.
+        /// Get the output width of the first layer. mlpForward() in MLP.glsl requires all hidden layers to have this
+        /// width.
         /// </summary>
         /// <returns>Width of a hidden layer</returns>
         MANDRILL_API uint32_t getHiddenWidth() const
@@ -155,13 +147,9 @@ namespace Mandrill
         }
 
         /// <summary>
-        /// Get the specialization constants that describe the network to the shader, as constant IDs 0 to 3. They
-        /// are, in order, input count, output count, layer count and hidden width, which is what
-        /// app/NeuralNetwork/MLP.glsl declares.
-        ///
-        /// This covers a shader whose only specialization constants are the ones describing the network. A shader
-        /// that has constants of its own needs all of them in the one VkSpecializationInfo it is created with, so
-        /// build that with appendSpecializationConstants() instead.
+        /// Get the specialization constants that describe the network, as constant IDs 0 to 3: input count, output
+        /// count, layer count and hidden width. Use appendSpecializationConstants() instead if the shader has constants
+        /// of its own.
         ///
         /// The returned pointer stays valid for the lifetime of the MLP.
         /// </summary>
@@ -172,16 +160,11 @@ namespace Mandrill
         }
 
         /// <summary>
-        /// Add the constants that describe the network to a set of specialization constants that is being built up,
-        /// so that an application with constants of its own can put all of them in the one VkSpecializationInfo a
-        /// shader takes.
+        /// Append the constants that describe the network to a list of specialization constants, for shaders that have
+        /// constants of their own.
         ///
-        /// The network takes kSpecializationConstantCount consecutive IDs starting at firstConstantId. The shader has
-        /// to declare them at the same IDs, which is what MLP_FIRST_CONSTANT_ID in MLP.glsl is for: define it to the
-        /// same value before including that file.
-        ///
-        /// Every specialization constant is one 32-bit word, so an application's own constants go in the same vector,
-        /// bit cast if they are floats.
+        /// The network uses kSpecializationConstantCount consecutive IDs starting at firstConstantId. Define
+        /// MLP_FIRST_CONSTANT_ID to the same value before including MLP.glsl.
         /// </summary>
         /// <param name="mapEntries">Map entries to append to, to be pointed at by pMapEntries</param>
         /// <param name="values">Constant values to append to, to be pointed at by pData</param>
@@ -190,7 +173,7 @@ namespace Mandrill
                                                         std::vector<uint32_t>& values, uint32_t firstConstantId) const;
 
     private:
-        // One layer as it was read from file, before it is converted and packed into the parameter buffer
+        // One layer as read from file
         struct Layer {
             uint32_t inputs;
             uint32_t outputs;
