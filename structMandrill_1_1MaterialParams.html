@@ -30,7 +30,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="icon.png"/></td>
   <td id="projectalign">
-   <div id="projectname">Mandrill<span id="projectnumber">&#160;1.0.0-30-gd811bb3</span>
+   <div id="projectname">Mandrill<span id="projectnumber">&#160;1.0.0-32-g6ce2663</span>
    </div>
   </td>
  </tr>
@@ -96,7 +96,7 @@ $(function(){initNavTree('structMandrill_1_1MaterialParams.html','','structMandr
 </div><!--header-->
 <div class="contents">
 
-<p>Material parameters on glTF's metallic-roughness basis, which is what both loaders convert into. The factors multiply their corresponding texture where one is present, as in glTF.  
+<p>Material parameters following the glTF metallic-roughness model, with the same defaults as glTF. The factors multiply the corresponding texture where one is present.  
  <a href="#details">More...</a></p>
 
 <p><code>#include &lt;<a class="el" href="Scene_8h_source.html">Scene.h</a>&gt;</code></p>
@@ -127,7 +127,9 @@ glm::vec3&#160;</td><td class="memItemRight" valign="bottom"><b>emission</b> {0.
 <tr class="memitem:ad998a69f2d616bab229544533a5f7494" id="r_ad998a69f2d616bab229544533a5f7494"><td class="memItemLeft" align="right" valign="top"><a id="ad998a69f2d616bab229544533a5f7494" name="ad998a69f2d616bab229544533a5f7494"></a>
 float&#160;</td><td class="memItemRight" valign="bottom"><b>emissiveStrength</b> {1.0f}</td></tr>
 <tr class="memdesc:ad998a69f2d616bab229544533a5f7494"><td class="mdescLeft">&#160;</td><td class="mdescRight">Multiplier on emission, letting it exceed one. <br /></td></tr>
-<tr class="memitem:a9cad082134622cf55400274d2e47e6f1" id="r_a9cad082134622cf55400274d2e47e6f1"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9cad082134622cf55400274d2e47e6f1">indexOfRefraction</a> {1.5f}</td></tr>
+<tr class="memitem:a9cad082134622cf55400274d2e47e6f1" id="r_a9cad082134622cf55400274d2e47e6f1"><td class="memItemLeft" align="right" valign="top"><a id="a9cad082134622cf55400274d2e47e6f1" name="a9cad082134622cf55400274d2e47e6f1"></a>
+float&#160;</td><td class="memItemRight" valign="bottom"><b>indexOfRefraction</b> {1.5f}</td></tr>
+<tr class="memdesc:a9cad082134622cf55400274d2e47e6f1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Refractive index, which also sets the specular reflectance. <br /></td></tr>
 <tr class="memitem:a011791547d8bfb69b443d6b31219f426" id="r_a011791547d8bfb69b443d6b31219f426"><td class="memItemLeft" align="right" valign="top"><a id="a011791547d8bfb69b443d6b31219f426" name="a011791547d8bfb69b443d6b31219f426"></a>
 float&#160;</td><td class="memItemRight" valign="bottom"><b>transmission</b> {0.0f}</td></tr>
 <tr class="memdesc:a011791547d8bfb69b443d6b31219f426"><td class="mdescLeft">&#160;</td><td class="mdescRight">Fraction of the surface that refracts rather than diffusely reflects. <br /></td></tr>
@@ -142,26 +144,9 @@ uint32_t&#160;</td><td class="memItemRight" valign="bottom"><b>hasTexture</b> {0
 <tr class="memdesc:ad8e352cd43842207594e72908fa2a15d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bitmask of MaterialTextureBit. <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Material parameters on glTF's metallic-roughness basis, which is what both loaders convert into. The factors multiply their corresponding texture where one is present, as in glTF. </p>
-<p>The defaults are glTF's own, so a material only has to set what the file actually authored.</p>
-<p>Note that the base color and emissive textures still load into a UNORM format, so what a shader samples from them is sRGB encoded rather than the linear value this basis calls for. Correcting that means encoding on output as well, since the swapchain is UNORM too. </p>
-</div><a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
-<a id="a9cad082134622cf55400274d2e47e6f1" name="a9cad082134622cf55400274d2e47e6f1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9cad082134622cf55400274d2e47e6f1">&#9670;&#160;</a></span>indexOfRefraction</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">float Mandrill::MaterialParams::indexOfRefraction {1.5f}</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-<p>Refractive index, which also sets the specular reflectance at normal incidence </p>
-
-</div>
-</div>
-<hr/>The documentation for this struct was generated from the following file:<ul>
+<div class="textblock"><p>Material parameters following the glTF metallic-roughness model, with the same defaults as glTF. The factors multiply the corresponding texture where one is present. </p>
+<p>Note that the base color and emissive textures are loaded in a UNORM format, so they are sampled as sRGB encoded values. </p>
+</div><hr/>The documentation for this struct was generated from the following file:<ul>
 <li>/home/runner/work/Mandrill/Mandrill/src/<a class="el" href="Scene_8h_source.html">Scene.h</a></li>
 </ul>
 </div><!-- contents -->

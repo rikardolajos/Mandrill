@@ -30,7 +30,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="icon.png"/></td>
   <td id="projectalign">
-   <div id="projectname">Mandrill<span id="projectnumber">&#160;1.0.0-30-gd811bb3</span>
+   <div id="projectname">Mandrill<span id="projectnumber">&#160;1.0.0-32-g6ce2663</span>
    </div>
   </td>
  </tr>
@@ -96,7 +96,7 @@ $(function(){initNavTree('classMandrill_1_1DynamicBuffer.html','','classMandrill
 </div><!--header-->
 <div class="contents">
 
-<p><a class="el" href="classMandrill_1_1Buffer.html" title="Buffer class for managing Vulkan buffers. This class handles the creation and destruction of buffers,...">Buffer</a> holding several equally sized copies of the same data, where each copy starts on a boundary that the device accepts as a descriptor offset. Use it for data that the host rewrites while the device may still be reading the previous value, which typically means one copy per frame in flight.  
+<p><a class="el" href="classMandrill_1_1Buffer.html" title="Buffer class for managing Vulkan buffers. This class handles the creation and destruction of buffers,...">Buffer</a> holding several copies of the same data, aligned so that each copy can be selected with a dynamic descriptor offset. Typically used with one copy per frame in flight.  
  <a href="#details">More...</a></p>
 
 <p><code>#include &lt;<a class="el" href="DynamicBuffer_8h_source.html">DynamicBuffer.h</a>&gt;</code></p>
@@ -115,9 +115,9 @@ MANDRILL_API&#160;</td><td class="memItemRight" valign="bottom"><b>~DynamicBuffe
 <tr class="memitem:ae093d979dca85ff42ce84d9ca337e5b2" id="r_ae093d979dca85ff42ce84d9ca337e5b2"><td class="memItemLeft" align="right" valign="top">MANDRILL_API uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae093d979dca85ff42ce84d9ca337e5b2">getOffset</a> (uint32_t index=kCurrentFrameInFlight) const</td></tr>
 <tr class="memdesc:ae093d979dca85ff42ce84d9ca337e5b2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the dynamic offset that selects one of the copies when binding a descriptor.  <br /></td></tr>
 <tr class="memitem:ab8f6936f55d3d2c5e0ed2a8d461e9d82" id="r_ab8f6936f55d3d2c5e0ed2a8d461e9d82"><td class="memItemLeft" align="right" valign="top">MANDRILL_API bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab8f6936f55d3d2c5e0ed2a8d461e9d82">isPerFrame</a> () const</td></tr>
-<tr class="memdesc:ab8f6936f55d3d2c5e0ed2a8d461e9d82"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="namespaceMandrill_1_1Check.html" title="Namespace with error checking functions for Mandrill.">Check</a> whether the buffer holds exactly one copy per frame in flight, which is what makes it possible to address it by the current frame alone.  <br /></td></tr>
+<tr class="memdesc:ab8f6936f55d3d2c5e0ed2a8d461e9d82"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="namespaceMandrill_1_1Check.html" title="Namespace with error checking functions for Mandrill.">Check</a> whether the buffer holds exactly one copy per frame in flight.  <br /></td></tr>
 <tr class="memitem:af9d4e018c2a0b08d38bb146b56d8f64c" id="r_af9d4e018c2a0b08d38bb146b56d8f64c"><td class="memItemLeft" align="right" valign="top">MANDRILL_API VkDeviceSize&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af9d4e018c2a0b08d38bb146b56d8f64c">getStride</a> () const</td></tr>
-<tr class="memdesc:af9d4e018c2a0b08d38bb146b56d8f64c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the distance in bytes between two consecutive copies. This is the element size rounded up to the alignment the device requires of descriptor offsets, so it is not necessarily the element size.  <br /></td></tr>
+<tr class="memdesc:af9d4e018c2a0b08d38bb146b56d8f64c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the distance in bytes between two consecutive copies, which is the element size rounded up to the required alignment.  <br /></td></tr>
 <tr class="memitem:a0e0829793d2b8f86c5748288bebdac6b" id="r_a0e0829793d2b8f86c5748288bebdac6b"><td class="memItemLeft" align="right" valign="top">MANDRILL_API VkDeviceSize&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0e0829793d2b8f86c5748288bebdac6b">getElementSize</a> () const</td></tr>
 <tr class="memdesc:a0e0829793d2b8f86c5748288bebdac6b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the size of one copy. This is the range a descriptor should expose.  <br /></td></tr>
 <tr class="memitem:aaea9c0e88e6cfedae33025dfbcae3682" id="r_aaea9c0e88e6cfedae33025dfbcae3682"><td class="memItemLeft" align="right" valign="top">MANDRILL_API uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaea9c0e88e6cfedae33025dfbcae3682">getElementCount</a> () const</td></tr>
@@ -126,9 +126,8 @@ MANDRILL_API&#160;</td><td class="memItemRight" valign="bottom"><b>~DynamicBuffe
 <tr class="memdesc:a543f64fffbcef720ac46c21d25da60bb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the underlying buffer.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p><a class="el" href="classMandrill_1_1Buffer.html" title="Buffer class for managing Vulkan buffers. This class handles the creation and destruction of buffers,...">Buffer</a> holding several equally sized copies of the same data, where each copy starts on a boundary that the device accepts as a descriptor offset. Use it for data that the host rewrites while the device may still be reading the previous value, which typically means one copy per frame in flight. </p>
-<p>The copies are addressed by index, on the host with <a class="el" href="#abfa6bfcc3ab0ad66641e430ec896f459" title="Get a host pointer to one of the copies.">at()</a> and on the device with <a class="el" href="#ae093d979dca85ff42ce84d9ca337e5b2" title="Get the dynamic offset that selects one of the copies when binding a descriptor.">getOffset()</a>, so the alignment never has to be repeated at the call site and the host and the device can never disagree on the stride.</p>
-<p>A resource that is indexed by more than one thing, such as a node transform that varies both per node and per frame in flight, uses one element per combination and lays them out with the fastest varying index last. </p>
+<div class="textblock"><p><a class="el" href="classMandrill_1_1Buffer.html" title="Buffer class for managing Vulkan buffers. This class handles the creation and destruction of buffers,...">Buffer</a> holding several copies of the same data, aligned so that each copy can be selected with a dynamic descriptor offset. Typically used with one copy per frame in flight. </p>
+<p>The copies are addressed by index, on the host with <a class="el" href="#abfa6bfcc3ab0ad66641e430ec896f459" title="Get a host pointer to one of the copies.">at()</a> and on the device with <a class="el" href="#ae093d979dca85ff42ce84d9ca337e5b2" title="Get the dynamic offset that selects one of the copies when binding a descriptor.">getOffset()</a>. </p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a562c76ae8d268caa90610f10b7c60acd" name="a562c76ae8d268caa90610f10b7c60acd"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a562c76ae8d268caa90610f10b7c60acd">&#9670;&#160;</a></span>DynamicBuffer()</h2>
@@ -191,7 +190,7 @@ MANDRILL_API&#160;</td><td class="memItemRight" valign="bottom"><b>~DynamicBuffe
 <p>Get a host pointer to one of the copies. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">index</td><td>Which copy to address. Defaults to the copy of the current frame in flight, which only works for a buffer that holds exactly one copy per frame.</td></tr>
+    <tr><td class="paramname">index</td><td>Which copy to address. Defaults to the current frame in flight, which requires one copy per frame.</td></tr>
   </table>
   </dd>
 </dl>
@@ -222,7 +221,7 @@ MANDRILL_API&#160;</td><td class="memItemRight" valign="bottom"><b>~DynamicBuffe
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">pData</td><td>Data to copy</td></tr>
-    <tr><td class="paramname">index</td><td>Which copy to write. Defaults to the copy of the current frame in flight, which only works for a buffer that holds exactly one copy per frame.</td></tr>
+    <tr><td class="paramname">index</td><td>Which copy to write. Defaults to the current frame in flight, which requires one copy per frame.</td></tr>
   </table>
   </dd>
 </dl>
@@ -331,7 +330,7 @@ MANDRILL_API&#160;</td><td class="memItemRight" valign="bottom"><b>~DynamicBuffe
 <p>Get the dynamic offset that selects one of the copies when binding a descriptor. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">index</td><td>Which copy to address. Defaults to the copy of the current frame in flight, which only works for a buffer that holds exactly one copy per frame.</td></tr>
+    <tr><td class="paramname">index</td><td>Which copy to address. Defaults to the current frame in flight, which requires one copy per frame.</td></tr>
   </table>
   </dd>
 </dl>
@@ -362,7 +361,7 @@ MANDRILL_API&#160;</td><td class="memItemRight" valign="bottom"><b>~DynamicBuffe
 </table>
 </div><div class="memdoc">
 
-<p>Get the distance in bytes between two consecutive copies. This is the element size rounded up to the alignment the device requires of descriptor offsets, so it is not necessarily the element size. </p>
+<p>Get the distance in bytes between two consecutive copies, which is the element size rounded up to the required alignment. </p>
 <dl class="section return"><dt>Returns</dt><dd>Stride in bytes</dd></dl>
 
 </div>
@@ -382,7 +381,7 @@ MANDRILL_API&#160;</td><td class="memItemRight" valign="bottom"><b>~DynamicBuffe
       </table>
 </div><div class="memdoc">
 
-<p><a class="el" href="namespaceMandrill_1_1Check.html" title="Namespace with error checking functions for Mandrill.">Check</a> whether the buffer holds exactly one copy per frame in flight, which is what makes it possible to address it by the current frame alone. </p>
+<p><a class="el" href="namespaceMandrill_1_1Check.html" title="Namespace with error checking functions for Mandrill.">Check</a> whether the buffer holds exactly one copy per frame in flight. </p>
 <dl class="section return"><dt>Returns</dt><dd>True if there is one copy per frame in flight</dd></dl>
 
 </div>

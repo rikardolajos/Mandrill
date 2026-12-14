@@ -30,7 +30,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="icon.png"/></td>
   <td id="projectalign">
-   <div id="projectname">Mandrill<span id="projectnumber">&#160;1.0.0-30-gd811bb3</span>
+   <div id="projectname">Mandrill<span id="projectnumber">&#160;1.0.0-32-g6ce2663</span>
    </div>
   </td>
  </tr>
@@ -96,7 +96,7 @@ $(function(){initNavTree('classMandrill_1_1App.html','','classMandrill_1_1App-me
 </div><!--header-->
 <div class="contents">
 
-<p>Base class for a Mandrill application. This class provides the basic functionality to create a window and handling user input. This class should be inherited by any application using Mandrill, and all the pure virtual functions have to be overriden.  
+<p>Base class for a Mandrill application. This class provides the basic functionality to create a window and handling user input. This class should be inherited by any application using Mandrill, and all the pure virtual functions have to be overridden.  
  <a href="#details">More...</a></p>
 
 <p><code>#include &lt;<a class="el" href="App_8h_source.html">App.h</a>&gt;</code></p>
@@ -136,13 +136,13 @@ Protected Member Functions</h2></td></tr>
 <tr class="memitem:ae3c5d5b0a80e66407a8bd7d63e0912ad" id="r_ae3c5d5b0a80e66407a8bd7d63e0912ad"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae3c5d5b0a80e66407a8bd7d63e0912ad">appKeyCallback</a> (GLFWwindow *pWindow, int key, int scancode, int action, int mods)=0</td></tr>
 <tr class="memdesc:ae3c5d5b0a80e66407a8bd7d63e0912ad"><td class="mdescLeft">&#160;</td><td class="mdescRight">Virtual function for app to override. Just invoke <code><a class="el" href="#acdd66dd53f5d2390e5debc3e1bc6ee70" title="App keyboard callback function. This will handle keyboard commands associated with the base applicati...">baseKeyCallback()</a></code> to get standard keybindings. See <code><a class="el" href="#acdd66dd53f5d2390e5debc3e1bc6ee70" title="App keyboard callback function. This will handle keyboard commands associated with the base applicati...">baseKeyCallback()</a></code> for more details.  <br /></td></tr>
 <tr class="memitem:ae0eade7880626129e01ba9cb085b03eb" id="r_ae0eade7880626129e01ba9cb085b03eb"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae0eade7880626129e01ba9cb085b03eb">baseCursorPosCallback</a> (GLFWwindow *pWindow, double xPos, double yPos)</td></tr>
-<tr class="memdesc:ae0eade7880626129e01ba9cb085b03eb"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classMandrill_1_1App.html" title="Base class for a Mandrill application. This class provides the basic functionality to create a window...">App</a> cursor position callback function. This will handle track mouse movements and is required for <a class="el" href="#a4288e1a3c270def0e7c088a7ddba21ba" title="Get how the mouse cursor moved since last frame.">getCursorDelta()</a> to work. Read more in the GLFW documentation: <a href="https://www.glfw.org/docs/3.3/input_guide.html#input_mouse">https://www.glfw.org/docs/3.3/input_guide.html#input_mouse</a>.  <br /></td></tr>
+<tr class="memdesc:ae0eade7880626129e01ba9cb085b03eb"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classMandrill_1_1App.html" title="Base class for a Mandrill application. This class provides the basic functionality to create a window...">App</a> cursor position callback function. This tracks mouse movements and is required for <a class="el" href="#a4288e1a3c270def0e7c088a7ddba21ba" title="Get how the mouse cursor moved since last frame.">getCursorDelta()</a> to work. Read more in the GLFW documentation: <a href="https://www.glfw.org/docs/3.3/input_guide.html#input_mouse">https://www.glfw.org/docs/3.3/input_guide.html#input_mouse</a>.  <br /></td></tr>
 <tr class="memitem:ada74f8132a06ca5997d509ca615a1dea" id="r_ada74f8132a06ca5997d509ca615a1dea"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ada74f8132a06ca5997d509ca615a1dea">appCursorPosCallback</a> (GLFWwindow *pWindow, double xPos, double yPos)=0</td></tr>
-<tr class="memdesc:ada74f8132a06ca5997d509ca615a1dea"><td class="mdescLeft">&#160;</td><td class="mdescRight">Virtual function for app to override. Just invoke <code><a class="el" href="#ae0eade7880626129e01ba9cb085b03eb" title="App cursor position callback function. This will handle track mouse movements and is required for get...">baseCursorPosCallback()</a></code> to get standard keybindings. See <code><a class="el" href="#ae0eade7880626129e01ba9cb085b03eb" title="App cursor position callback function. This will handle track mouse movements and is required for get...">baseCursorPosCallback()</a></code> for more details.  <br /></td></tr>
+<tr class="memdesc:ada74f8132a06ca5997d509ca615a1dea"><td class="mdescLeft">&#160;</td><td class="mdescRight">Virtual function for app to override. Just invoke <code><a class="el" href="#ae0eade7880626129e01ba9cb085b03eb" title="App cursor position callback function. This tracks mouse movements and is required for getCursorDelta...">baseCursorPosCallback()</a></code> to get standard behavior. See <code><a class="el" href="#ae0eade7880626129e01ba9cb085b03eb" title="App cursor position callback function. This tracks mouse movements and is required for getCursorDelta...">baseCursorPosCallback()</a></code> for more details.  <br /></td></tr>
 <tr class="memitem:a737792cf039247a58e3ad8bafac90946" id="r_a737792cf039247a58e3ad8bafac90946"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a737792cf039247a58e3ad8bafac90946">baseMouseButtonCallback</a> (GLFWwindow *pWindow, int button, int action, int mods, ptr&lt; <a class="el" href="classMandrill_1_1Camera.html">Camera</a> &gt; pCamera)</td></tr>
-<tr class="memdesc:a737792cf039247a58e3ad8bafac90946"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classMandrill_1_1App.html" title="Base class for a Mandrill application. This class provides the basic functionality to create a window...">App</a> mouse button callback function. This will handle camera capturing the mouse cursor. Read more in the GLFW docutmentation: <a href="https://www.glfw.org/docs/3.3/input_guide.html#input_mouse">https://www.glfw.org/docs/3.3/input_guide.html#input_mouse</a>.  <br /></td></tr>
+<tr class="memdesc:a737792cf039247a58e3ad8bafac90946"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classMandrill_1_1App.html" title="Base class for a Mandrill application. This class provides the basic functionality to create a window...">App</a> mouse button callback function. This will handle camera capturing the mouse cursor. Read more in the GLFW documentation: <a href="https://www.glfw.org/docs/3.3/input_guide.html#input_mouse">https://www.glfw.org/docs/3.3/input_guide.html#input_mouse</a>.  <br /></td></tr>
 <tr class="memitem:aa889cfe105c6c1f781b62472268cc648" id="r_aa889cfe105c6c1f781b62472268cc648"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa889cfe105c6c1f781b62472268cc648">appMouseButtonCallback</a> (GLFWwindow *pWindow, int button, int action, int mods)=0</td></tr>
-<tr class="memdesc:aa889cfe105c6c1f781b62472268cc648"><td class="mdescLeft">&#160;</td><td class="mdescRight">Virtual function for app to override. Just invoke <code><a class="el" href="#a737792cf039247a58e3ad8bafac90946" title="App mouse button callback function. This will handle camera capturing the mouse cursor....">baseMouseButtonCallback()</a></code> to get standard keybindings. See <code><a class="el" href="#a737792cf039247a58e3ad8bafac90946" title="App mouse button callback function. This will handle camera capturing the mouse cursor....">baseMouseButtonCallback()</a></code> for more details.  <br /></td></tr>
+<tr class="memdesc:aa889cfe105c6c1f781b62472268cc648"><td class="mdescLeft">&#160;</td><td class="mdescRight">Virtual function for app to override. Just invoke <code><a class="el" href="#a737792cf039247a58e3ad8bafac90946" title="App mouse button callback function. This will handle camera capturing the mouse cursor....">baseMouseButtonCallback()</a></code> to get standard behavior. See <code><a class="el" href="#a737792cf039247a58e3ad8bafac90946" title="App mouse button callback function. This will handle camera capturing the mouse cursor....">baseMouseButtonCallback()</a></code> for more details.  <br /></td></tr>
 <tr class="memitem:a4288e1a3c270def0e7c088a7ddba21ba" id="r_a4288e1a3c270def0e7c088a7ddba21ba"><td class="memItemLeft" align="right" valign="top">glm::vec2&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4288e1a3c270def0e7c088a7ddba21ba">getCursorDelta</a> () const</td></tr>
 <tr class="memdesc:a4288e1a3c270def0e7c088a7ddba21ba"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get how the mouse cursor moved since last frame.  <br /></td></tr>
 <tr class="memitem:a5b1eb7c6ab50917d8ecfe6c8b8ee0757" id="r_a5b1eb7c6ab50917d8ecfe6c8b8ee0757"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5b1eb7c6ab50917d8ecfe6c8b8ee0757">keyboardCapturedByGUI</a> () const</td></tr>
@@ -154,19 +154,19 @@ Protected Member Functions</h2></td></tr>
 Protected Attributes</h2></td></tr>
 <tr class="memitem:a962cc152a678c795c0057fa5400ff627" id="r_a962cc152a678c795c0057fa5400ff627"><td class="memItemLeft" align="right" valign="top"><a id="a962cc152a678c795c0057fa5400ff627" name="a962cc152a678c795c0057fa5400ff627"></a>
 GLFWwindow *&#160;</td><td class="memItemRight" valign="bottom"><b>mpWindow</b></td></tr>
-<tr class="memdesc:a962cc152a678c795c0057fa5400ff627"><td class="mdescLeft">&#160;</td><td class="mdescRight">GLWF window pointer. <br /></td></tr>
+<tr class="memdesc:a962cc152a678c795c0057fa5400ff627"><td class="mdescLeft">&#160;</td><td class="mdescRight">GLFW window pointer. <br /></td></tr>
 <tr class="memitem:aef5183ad6746fb22e014651f27c49f93" id="r_aef5183ad6746fb22e014651f27c49f93"><td class="memItemLeft" align="right" valign="top"><a id="aef5183ad6746fb22e014651f27c49f93" name="aef5183ad6746fb22e014651f27c49f93"></a>
 uint32_t&#160;</td><td class="memItemRight" valign="bottom"><b>mWidth</b></td></tr>
-<tr class="memdesc:aef5183ad6746fb22e014651f27c49f93"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initial window width in pixels. This does not follow resizing, it is the size the window is restored to by resetFramebufferSize() and when leaving fullscreen. For the current size, use the extent of the swapchain or the pass. <br /></td></tr>
+<tr class="memdesc:aef5183ad6746fb22e014651f27c49f93"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initial window width in pixels, used when resetting the size and leaving fullscreen. Use the swapchain extent for the current size. <br /></td></tr>
 <tr class="memitem:a7f1d750dd9d33d5562646b1f8730e665" id="r_a7f1d750dd9d33d5562646b1f8730e665"><td class="memItemLeft" align="right" valign="top"><a id="a7f1d750dd9d33d5562646b1f8730e665" name="a7f1d750dd9d33d5562646b1f8730e665"></a>
 uint32_t&#160;</td><td class="memItemRight" valign="bottom"><b>mHeight</b></td></tr>
-<tr class="memdesc:a7f1d750dd9d33d5562646b1f8730e665"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initial window height in pixels. This does not follow resizing, it is the size the window is restored to by resetFramebufferSize() and when leaving fullscreen. For the current size, use the extent of the swapchain or the pass. <br /></td></tr>
+<tr class="memdesc:a7f1d750dd9d33d5562646b1f8730e665"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initial window height in pixels, used when resetting the size and leaving fullscreen. Use the swapchain extent for the current size. <br /></td></tr>
 <tr class="memitem:a1a1b5a537b0f23b163b38c6fcdad98c2" id="r_a1a1b5a537b0f23b163b38c6fcdad98c2"><td class="memItemLeft" align="right" valign="top"><a id="a1a1b5a537b0f23b163b38c6fcdad98c2" name="a1a1b5a537b0f23b163b38c6fcdad98c2"></a>
 float&#160;</td><td class="memItemRight" valign="bottom"><b>mTime</b> = 0.0f</td></tr>
 <tr class="memdesc:a1a1b5a537b0f23b163b38c6fcdad98c2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Time since application started in seconds. <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Base class for a Mandrill application. This class provides the basic functionality to create a window and handling user input. This class should be inherited by any application using Mandrill, and all the pure virtual functions have to be overriden. </p>
+<div class="textblock"><p>Base class for a Mandrill application. This class provides the basic functionality to create a window and handling user input. This class should be inherited by any application using Mandrill, and all the pure virtual functions have to be overridden. </p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="af094ff59ebaf7aea013ea752ba9070f9" name="af094ff59ebaf7aea013ea752ba9070f9"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#af094ff59ebaf7aea013ea752ba9070f9">&#9670;&#160;</a></span>App()</h2>
@@ -237,7 +237,7 @@ float&#160;</td><td class="memItemRight" valign="bottom"><b>mTime</b> = 0.0f</td
 </table>
 </div><div class="memdoc">
 
-<p>Virtual function for app to override. Just invoke <code><a class="el" href="#ae0eade7880626129e01ba9cb085b03eb" title="App cursor position callback function. This will handle track mouse movements and is required for get...">baseCursorPosCallback()</a></code> to get standard keybindings. See <code><a class="el" href="#ae0eade7880626129e01ba9cb085b03eb" title="App cursor position callback function. This will handle track mouse movements and is required for get...">baseCursorPosCallback()</a></code> for more details. </p>
+<p>Virtual function for app to override. Just invoke <code><a class="el" href="#ae0eade7880626129e01ba9cb085b03eb" title="App cursor position callback function. This tracks mouse movements and is required for getCursorDelta...">baseCursorPosCallback()</a></code> to get standard behavior. See <code><a class="el" href="#ae0eade7880626129e01ba9cb085b03eb" title="App cursor position callback function. This tracks mouse movements and is required for getCursorDelta...">baseCursorPosCallback()</a></code> for more details. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">pWindow</td><td>The window that received the event</td></tr>
@@ -335,7 +335,7 @@ ImGui::SetCurrentContext(pContext);
     <tr><td class="paramname">pWindow</td><td>The window that received the event</td></tr>
     <tr><td class="paramname">key</td><td>The keyboard key that was pressed or released</td></tr>
     <tr><td class="paramname">scancode</td><td>The system-specific scancode of the key</td></tr>
-    <tr><td class="paramname">action</td><td><span class="tt">GLFW_PRESS</span>, <span class="tt">GLFW_RELEASE</span> or <span class="tt">GLFW_REPEAT</span>. Future releases may add more actions</td></tr>
+    <tr><td class="paramname">action</td><td><span class="tt">GLFW_PRESS</span>, <span class="tt">GLFW_RELEASE</span> or <span class="tt">GLFW_REPEAT</span></td></tr>
     <tr><td class="paramname">mods</td><td>Bit field describing which modifier keys were held down</td></tr>
   </table>
   </dd>
@@ -380,7 +380,7 @@ ImGui::SetCurrentContext(pContext);
 </table>
 </div><div class="memdoc">
 
-<p>Virtual function for app to override. Just invoke <code><a class="el" href="#a737792cf039247a58e3ad8bafac90946" title="App mouse button callback function. This will handle camera capturing the mouse cursor....">baseMouseButtonCallback()</a></code> to get standard keybindings. See <code><a class="el" href="#a737792cf039247a58e3ad8bafac90946" title="App mouse button callback function. This will handle camera capturing the mouse cursor....">baseMouseButtonCallback()</a></code> for more details. </p>
+<p>Virtual function for app to override. Just invoke <code><a class="el" href="#a737792cf039247a58e3ad8bafac90946" title="App mouse button callback function. This will handle camera capturing the mouse cursor....">baseMouseButtonCallback()</a></code> to get standard behavior. See <code><a class="el" href="#a737792cf039247a58e3ad8bafac90946" title="App mouse button callback function. This will handle camera capturing the mouse cursor....">baseMouseButtonCallback()</a></code> for more details. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">pWindow</td><td>The window that received the event</td></tr>
@@ -425,7 +425,7 @@ ImGui::SetCurrentContext(pContext);
 </table>
 </div><div class="memdoc">
 
-<p><a class="el" href="classMandrill_1_1App.html" title="Base class for a Mandrill application. This class provides the basic functionality to create a window...">App</a> cursor position callback function. This will handle track mouse movements and is required for <a class="el" href="#a4288e1a3c270def0e7c088a7ddba21ba" title="Get how the mouse cursor moved since last frame.">getCursorDelta()</a> to work. Read more in the GLFW documentation: <a href="https://www.glfw.org/docs/3.3/input_guide.html#input_mouse">https://www.glfw.org/docs/3.3/input_guide.html#input_mouse</a>. </p>
+<p><a class="el" href="classMandrill_1_1App.html" title="Base class for a Mandrill application. This class provides the basic functionality to create a window...">App</a> cursor position callback function. This tracks mouse movements and is required for <a class="el" href="#a4288e1a3c270def0e7c088a7ddba21ba" title="Get how the mouse cursor moved since last frame.">getCursorDelta()</a> to work. Read more in the GLFW documentation: <a href="https://www.glfw.org/docs/3.3/input_guide.html#input_mouse">https://www.glfw.org/docs/3.3/input_guide.html#input_mouse</a>. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">pWindow</td><td>The window that received the event</td></tr>
@@ -470,7 +470,7 @@ ImGui::SetCurrentContext(pContext);
 </div><div class="memdoc">
 
 <p>Draw the base GUI of a Mandrill application. </p>
-<p>This function will draw a menu bar and allow for basic features like showing framerate and taking screenshots. The menu also allows for controlling different aspects of the rendering context and therefore needs access to the device, swapchain, render pass and pipelines.</p>
+<p>This function will draw a menu bar and allow for basic features like showing framerate and taking screenshots. The menu also allows for controlling different aspects of the rendering context and therefore needs access to the device, swapchain and pipelines.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">pDevice</td><td>Currently active device</td></tr>
@@ -515,7 +515,7 @@ ImGui::SetCurrentContext(pContext);
 </div><div class="memdoc">
 
 <p>Draw the base GUI of a Mandrill application. </p>
-<p>This function will draw a menu bar and allow for basic features like showing framerate and taking screenshots. The menu also allows for controlling different aspects of the rendering context and therefore needs access to the device, swapchain, render pass and pipelines.</p>
+<p>This function will draw a menu bar and allow for basic features like showing framerate and taking screenshots. The menu also allows for controlling different aspects of the rendering context and therefore needs access to the device, swapchain and pipelines.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">pDevice</td><td>Currently active device</td></tr>
@@ -590,7 +590,7 @@ ImGui::SetCurrentContext(pContext);
     <tr><td class="paramname">pWindow</td><td>The window that received the event</td></tr>
     <tr><td class="paramname">key</td><td>The keyboard key that was pressed or released</td></tr>
     <tr><td class="paramname">scancode</td><td>The system-specific scancode of the key</td></tr>
-    <tr><td class="paramname">action</td><td><span class="tt">GLFW_PRESS</span>, <span class="tt">GLFW_RELEASE</span> or <span class="tt">GLFW_REPEAT</span>. Future releases may add more actions</td></tr>
+    <tr><td class="paramname">action</td><td><span class="tt">GLFW_PRESS</span>, <span class="tt">GLFW_RELEASE</span> or <span class="tt">GLFW_REPEAT</span></td></tr>
     <tr><td class="paramname">mods</td><td>Bit field describing which modifier keys were held down</td></tr>
     <tr><td class="paramname">pDevice</td><td>Currently active device</td></tr>
     <tr><td class="paramname">pSwapchain</td><td><a class="el" href="classMandrill_1_1Swapchain.html" title="Swapchain class for managing the swapchain and its images.">Swapchain</a> that should be recreated on changes</td></tr>
@@ -664,7 +664,7 @@ ImGui::SetCurrentContext(pContext);
     <tr><td class="paramname">pWindow</td><td>The window that received the event</td></tr>
     <tr><td class="paramname">key</td><td>The keyboard key that was pressed or released</td></tr>
     <tr><td class="paramname">scancode</td><td>The system-specific scancode of the key</td></tr>
-    <tr><td class="paramname">action</td><td><span class="tt">GLFW_PRESS</span>, <span class="tt">GLFW_RELEASE</span> or <span class="tt">GLFW_REPEAT</span>. Future releases may add more actions</td></tr>
+    <tr><td class="paramname">action</td><td><span class="tt">GLFW_PRESS</span>, <span class="tt">GLFW_RELEASE</span> or <span class="tt">GLFW_REPEAT</span></td></tr>
     <tr><td class="paramname">mods</td><td>Bit field describing which modifier keys were held down</td></tr>
     <tr><td class="paramname">pDevice</td><td>Currently active device</td></tr>
     <tr><td class="paramname">pSwapchain</td><td><a class="el" href="classMandrill_1_1Swapchain.html" title="Swapchain class for managing the swapchain and its images.">Swapchain</a> that should be recreated on changes</td></tr>
@@ -717,7 +717,7 @@ ImGui::SetCurrentContext(pContext);
 </table>
 </div><div class="memdoc">
 
-<p><a class="el" href="classMandrill_1_1App.html" title="Base class for a Mandrill application. This class provides the basic functionality to create a window...">App</a> mouse button callback function. This will handle camera capturing the mouse cursor. Read more in the GLFW docutmentation: <a href="https://www.glfw.org/docs/3.3/input_guide.html#input_mouse">https://www.glfw.org/docs/3.3/input_guide.html#input_mouse</a>. </p>
+<p><a class="el" href="classMandrill_1_1App.html" title="Base class for a Mandrill application. This class provides the basic functionality to create a window...">App</a> mouse button callback function. This will handle camera capturing the mouse cursor. Read more in the GLFW documentation: <a href="https://www.glfw.org/docs/3.3/input_guide.html#input_mouse">https://www.glfw.org/docs/3.3/input_guide.html#input_mouse</a>. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">pWindow</td><td>The window that received the event</td></tr>
@@ -856,7 +856,7 @@ ImGui::SetCurrentContext(pContext);
 </div><div class="memdoc">
 
 <p><a class="el" href="namespaceMandrill_1_1Check.html" title="Namespace with error checking functions for Mandrill.">Check</a> if keyboard inputs are currently captured by the GUI. </p>
-<dl class="section return"><dt>Returns</dt><dd>True of keyboard events are intended for GUI, false otherwise</dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>True if keyboard events are intended for GUI, false otherwise</dd></dl>
 
 </div>
 </div>
@@ -912,7 +912,7 @@ ImGui::SetCurrentContext(pContext);
 </div><div class="memdoc">
 
 <p>Render app. </p>
-<p>This function is called once per <code><a class="el" href="#ae09dc71078b64c56c673b1ad1d25b5d1" title="This is the main function of an application. A typical usecase would be to inherit App and then invok...">run()</a></code> loop is used to populate the command buffer for rendering. Typical use case is to acquire a frame from the swapchain, populate the command buffer and then present the to the screen using a render pass.</p>
+<p>This function is called once per <code><a class="el" href="#ae09dc71078b64c56c673b1ad1d25b5d1" title="This is the main function of an application. A typical usecase would be to inherit App and then invok...">run()</a></code> loop and is used to populate the command buffer for rendering. Typical use case is to acquire a frame from the swapchain, populate the command buffer using a render pass and then present the frame to the screen.</p>
 <p>This is an example:</p>
 <p><code>
 void <a class="el" href="#a2319be39fee607062dd50fea007a882d" title="Render app.">render()</a> override

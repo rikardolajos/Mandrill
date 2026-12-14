@@ -30,7 +30,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="icon.png"/></td>
   <td id="projectalign">
-   <div id="projectname">Mandrill<span id="projectnumber">&#160;1.0.0-30-gd811bb3</span>
+   <div id="projectname">Mandrill<span id="projectnumber">&#160;1.0.0-32-g6ce2663</span>
    </div>
   </td>
  </tr>
@@ -96,7 +96,7 @@ $(function(){initNavTree('classMandrill_1_1RenderGraph.html','','classMandrill_1
 </div><!--header-->
 <div class="contents">
 
-<p>Render graph that owns the images a frame is built from and works out in which order the passes that read and write them have to run. A pass is added with the resources it reads and the resources it writes, so passes can be added in any order and the graph derives the execution order from the data flow between them. Every layout transition, and the barrier that makes one pass's writes visible to the next pass's reads, is emitted by the graph. Since it is the data flow that decides the order, a resource can only be written by one pass, and <a class="el" href="#afc5dec228a6ea61efd465f2562aed54b" title="Compile the render graph. This resolves the execution order of the passes and creates the resources,...">compile()</a> reports it if two passes write the same one.  
+<p>Render graph that owns the images used by a set of passes. The execution order is derived from the resources each pass reads and writes, so passes can be added in any order. A resource can only be written by one pass. The graph handles the layout transitions and barriers between the passes.  
  <a href="#details">More...</a></p>
 
 <p><code>#include &lt;<a class="el" href="RenderGraph_8h_source.html">RenderGraph.h</a>&gt;</code></p>
@@ -106,23 +106,23 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ae7fd070b4713845b3f1118302dbab881" id="r_ae7fd070b4713845b3f1118302dbab881"><td class="memItemLeft" align="right" valign="top">MANDRILL_API&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae7fd070b4713845b3f1118302dbab881">RenderGraph</a> (ptr&lt; <a class="el" href="classMandrill_1_1Device.html">Device</a> &gt; pDevice)</td></tr>
 <tr class="memdesc:ae7fd070b4713845b3f1118302dbab881"><td class="mdescLeft">&#160;</td><td class="mdescRight">Create a render graph that will manage the resources and execution of a series of passes. The render graph will handle the synchronization between passes and the transitions of resources.  <br /></td></tr>
 <tr class="memitem:a1bdb07673143074d8c08b0f93ce10777" id="r_a1bdb07673143074d8c08b0f93ce10777"><td class="memItemLeft" align="right" valign="top">MANDRILL_API void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1bdb07673143074d8c08b0f93ce10777">addResource</a> (const std::string &amp;name, VkFormat format, VkExtent2D extent, VkImageUsageFlags usage, VkImageLayout finalLayout=VK_IMAGE_LAYOUT_UNDEFINED)</td></tr>
-<tr class="memdesc:a1bdb07673143074d8c08b0f93ce10777"><td class="mdescLeft">&#160;</td><td class="mdescRight">Add a resource to the render graph. Adding a resource that is already in the graph replaces it, which is how a graph is given a new extent after the window was resized: add the resources again and compile again.  <br /></td></tr>
+<tr class="memdesc:a1bdb07673143074d8c08b0f93ce10777"><td class="mdescLeft">&#160;</td><td class="mdescRight">Add a resource to the render graph. Adding a resource that already exists replaces it, for example to change its extent.  <br /></td></tr>
 <tr class="memitem:a6f2ea2e33f9f24c26af5332c6d198bef" id="r_a6f2ea2e33f9f24c26af5332c6d198bef"><td class="memItemLeft" align="right" valign="top">MANDRILL_API void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6f2ea2e33f9f24c26af5332c6d198bef">addPass</a> (const std::string &amp;name, const std::vector&lt; std::string &gt; &amp;inputs, const std::vector&lt; std::string &gt; &amp;outputs, std::function&lt; void(VkCommandBuffer cmd)&gt; executeFunc)</td></tr>
-<tr class="memdesc:a6f2ea2e33f9f24c26af5332c6d198bef"><td class="mdescLeft">&#160;</td><td class="mdescRight">Add a pass to the render graph. The order passes are added in does not matter, <a class="el" href="#afc5dec228a6ea61efd465f2562aed54b" title="Compile the render graph. This resolves the execution order of the passes and creates the resources,...">compile()</a> orders them after the resources they read and write.  <br /></td></tr>
+<tr class="memdesc:a6f2ea2e33f9f24c26af5332c6d198bef"><td class="mdescLeft">&#160;</td><td class="mdescRight">Add a pass to the render graph. Passes can be added in any order.  <br /></td></tr>
 <tr class="memitem:afc5dec228a6ea61efd465f2562aed54b" id="r_afc5dec228a6ea61efd465f2562aed54b"><td class="memItemLeft" align="right" valign="top"><a id="afc5dec228a6ea61efd465f2562aed54b" name="afc5dec228a6ea61efd465f2562aed54b"></a>
 MANDRILL_API void&#160;</td><td class="memItemRight" valign="bottom"><b>compile</b> ()</td></tr>
-<tr class="memdesc:afc5dec228a6ea61efd465f2562aed54b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compile the render graph. This resolves the execution order of the passes and creates the resources, and has to be called after the passes and resources have been added and before the first <a class="el" href="#a6a9c680f648a38e7f56a88193d423f10" title="Execute the render graph by recording every pass, in the order compile() resolved,...">execute()</a>. Compiling again recreates the resources, which is what a resize needs, and keeps the passes that were already added. <br /></td></tr>
+<tr class="memdesc:afc5dec228a6ea61efd465f2562aed54b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compile the render graph, which orders the passes and creates the resources. Call this before the first <a class="el" href="#a6a9c680f648a38e7f56a88193d423f10" title="Record all passes into a command buffer, in the order resolved by compile().">execute()</a>, and again after resources have been replaced. <br /></td></tr>
 <tr class="memitem:a6a9c680f648a38e7f56a88193d423f10" id="r_a6a9c680f648a38e7f56a88193d423f10"><td class="memItemLeft" align="right" valign="top">MANDRILL_API void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6a9c680f648a38e7f56a88193d423f10">execute</a> (VkCommandBuffer cmd)</td></tr>
-<tr class="memdesc:a6a9c680f648a38e7f56a88193d423f10"><td class="mdescLeft">&#160;</td><td class="mdescRight">Execute the render graph by recording every pass, in the order <a class="el" href="#afc5dec228a6ea61efd465f2562aed54b" title="Compile the render graph. This resolves the execution order of the passes and creates the resources,...">compile()</a> resolved, into a command buffer. The graph does not submit anything, so pass the command buffer of the current frame.  <br /></td></tr>
+<tr class="memdesc:a6a9c680f648a38e7f56a88193d423f10"><td class="mdescLeft">&#160;</td><td class="mdescRight">Record all passes into a command buffer, in the order resolved by <a class="el" href="#afc5dec228a6ea61efd465f2562aed54b" title="Compile the render graph, which orders the passes and creates the resources. Call this before the fir...">compile()</a>.  <br /></td></tr>
 <tr class="memitem:aaf46580de3872f2dbd66f861ad071dd6" id="r_aaf46580de3872f2dbd66f861ad071dd6"><td class="memItemLeft" align="right" valign="top">MANDRILL_API ptr&lt; <a class="el" href="classMandrill_1_1Image.html">Image</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaf46580de3872f2dbd66f861ad071dd6">getResource</a> (const std::string &amp;name) const</td></tr>
 <tr class="memdesc:aaf46580de3872f2dbd66f861ad071dd6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get resource from render graph by name. The image only exists once the graph has been compiled.  <br /></td></tr>
 <tr class="memitem:ace120f560805f95bf8772689b00b36ee" id="r_ace120f560805f95bf8772689b00b36ee"><td class="memItemLeft" align="right" valign="top">MANDRILL_API const std::vector&lt; std::string &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ace120f560805f95bf8772689b00b36ee">getExecutionOrder</a> () const</td></tr>
-<tr class="memdesc:ace120f560805f95bf8772689b00b36ee"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the names of the passes in the order <a class="el" href="#afc5dec228a6ea61efd465f2562aed54b" title="Compile the render graph. This resolves the execution order of the passes and creates the resources,...">compile()</a> resolved them to. Empty if the graph has not compiled.  <br /></td></tr>
+<tr class="memdesc:ace120f560805f95bf8772689b00b36ee"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the names of the passes in the order <a class="el" href="#afc5dec228a6ea61efd465f2562aed54b" title="Compile the render graph, which orders the passes and creates the resources. Call this before the fir...">compile()</a> resolved them to. Empty if the graph has not compiled.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Render graph that owns the images a frame is built from and works out in which order the passes that read and write them have to run. A pass is added with the resources it reads and the resources it writes, so passes can be added in any order and the graph derives the execution order from the data flow between them. Every layout transition, and the barrier that makes one pass's writes visible to the next pass's reads, is emitted by the graph. Since it is the data flow that decides the order, a resource can only be written by one pass, and <a class="el" href="#afc5dec228a6ea61efd465f2562aed54b" title="Compile the render graph. This resolves the execution order of the passes and creates the resources,...">compile()</a> reports it if two passes write the same one. </p>
-<p>Which layout a resource is transitioned to follows from the usage flags it was added with: a resource being written goes to the attachment layout if it can be an attachment and to general otherwise, and a resource being read goes to the shader-read-only layout if it can be sampled and to general otherwise. A G-buffer attachment that a later pass reads as a storage image is therefore added with both usage flags.</p>
-<p>The graph only manages resources and synchronization. Beginning and ending rendering is left to the pass function, so an application creates its own <a class="el" href="classMandrill_1_1Pass.html" title="Pass class that abstracts the use of dynamic rendering (no render passes) in Vulkan....">Pass</a> objects from the images that <a class="el" href="#aaf46580de3872f2dbd66f861ad071dd6" title="Get resource from render graph by name. The image only exists once the graph has been compiled.">getResource()</a> returns. </p>
+<div class="textblock"><p>Render graph that owns the images used by a set of passes. The execution order is derived from the resources each pass reads and writes, so passes can be added in any order. A resource can only be written by one pass. The graph handles the layout transitions and barriers between the passes. </p>
+<p>The layouts follow from the usage flags of a resource. A written resource uses the attachment layout if it can be an attachment, and a read resource uses the shader read-only layout if it can be sampled. Otherwise the general layout is used.</p>
+<p>Beginning and ending rendering is left to the pass function, using <a class="el" href="classMandrill_1_1Pass.html" title="Pass class that abstracts the use of dynamic rendering (no render passes) in Vulkan....">Pass</a> objects created from the images that <a class="el" href="#aaf46580de3872f2dbd66f861ad071dd6" title="Get resource from render graph by name. The image only exists once the graph has been compiled.">getResource()</a> returns. </p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="ae7fd070b4713845b3f1118302dbab881" name="ae7fd070b4713845b3f1118302dbab881"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ae7fd070b4713845b3f1118302dbab881">&#9670;&#160;</a></span>RenderGraph()</h2>
@@ -187,7 +187,7 @@ MANDRILL_API void&#160;</td><td class="memItemRight" valign="bottom"><b>compile<
       </table>
 </div><div class="memdoc">
 
-<p>Add a pass to the render graph. The order passes are added in does not matter, <a class="el" href="#afc5dec228a6ea61efd465f2562aed54b" title="Compile the render graph. This resolves the execution order of the passes and creates the resources,...">compile()</a> orders them after the resources they read and write. </p>
+<p>Add a pass to the render graph. Passes can be added in any order. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">name</td><td>Name of the pass</td></tr>
@@ -234,14 +234,14 @@ MANDRILL_API void&#160;</td><td class="memItemRight" valign="bottom"><b>compile<
       </table>
 </div><div class="memdoc">
 
-<p>Add a resource to the render graph. Adding a resource that is already in the graph replaces it, which is how a graph is given a new extent after the window was resized: add the resources again and compile again. </p>
+<p>Add a resource to the render graph. Adding a resource that already exists replaces it, for example to change its extent. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">name</td><td>Name of resource</td></tr>
     <tr><td class="paramname">format</td><td>Format of the resource</td></tr>
     <tr><td class="paramname">extent</td><td>Extent of the resource</td></tr>
     <tr><td class="paramname">usage</td><td>Usage flags for the resource, which also decide the layouts it is transitioned to</td></tr>
-    <tr><td class="paramname">finalLayout</td><td><a class="el" href="classMandrill_1_1Layout.html" title="Layout class that abstracts the handling of descriptor set layouts and push constants in Vulkan.">Layout</a> to leave the resource in once every pass has run, for a resource that is consumed outside the graph. Defaults to leaving it in the layout the last pass used it in.</td></tr>
+    <tr><td class="paramname">finalLayout</td><td><a class="el" href="classMandrill_1_1Layout.html" title="Layout class that abstracts the handling of descriptor set layouts and push constants in Vulkan.">Layout</a> to leave the resource in after the last pass, for resources used outside the graph. Defaults to the layout of the last pass.</td></tr>
   </table>
   </dd>
 </dl>
@@ -263,7 +263,7 @@ MANDRILL_API void&#160;</td><td class="memItemRight" valign="bottom"><b>compile<
       </table>
 </div><div class="memdoc">
 
-<p>Execute the render graph by recording every pass, in the order <a class="el" href="#afc5dec228a6ea61efd465f2562aed54b" title="Compile the render graph. This resolves the execution order of the passes and creates the resources,...">compile()</a> resolved, into a command buffer. The graph does not submit anything, so pass the command buffer of the current frame. </p>
+<p>Record all passes into a command buffer, in the order resolved by <a class="el" href="#afc5dec228a6ea61efd465f2562aed54b" title="Compile the render graph, which orders the passes and creates the resources. Call this before the fir...">compile()</a>. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">cmd</td><td>Command buffer to use for execution</td></tr>
@@ -296,7 +296,7 @@ MANDRILL_API void&#160;</td><td class="memItemRight" valign="bottom"><b>compile<
 </table>
 </div><div class="memdoc">
 
-<p>Get the names of the passes in the order <a class="el" href="#afc5dec228a6ea61efd465f2562aed54b" title="Compile the render graph. This resolves the execution order of the passes and creates the resources,...">compile()</a> resolved them to. Empty if the graph has not compiled. </p>
+<p>Get the names of the passes in the order <a class="el" href="#afc5dec228a6ea61efd465f2562aed54b" title="Compile the render graph, which orders the passes and creates the resources. Call this before the fir...">compile()</a> resolved them to. Empty if the graph has not compiled. </p>
 <dl class="section return"><dt>Returns</dt><dd><a class="el" href="classMandrill_1_1Pass.html" title="Pass class that abstracts the use of dynamic rendering (no render passes) in Vulkan....">Pass</a> names in execution order</dd></dl>
 
 </div>

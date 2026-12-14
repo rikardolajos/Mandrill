@@ -30,7 +30,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="icon.png"/></td>
   <td id="projectalign">
-   <div id="projectname">Mandrill<span id="projectnumber">&#160;1.0.0-30-gd811bb3</span>
+   <div id="projectname">Mandrill<span id="projectnumber">&#160;1.0.0-32-g6ce2663</span>
    </div>
   </td>
  </tr>
@@ -113,7 +113,7 @@ MANDRILL_API&#160;</td><td class="memItemRight" valign="bottom"><b>~Image</b> ()
 <tr class="memitem:a05736420db26db44ef7095caeae038e3" id="r_a05736420db26db44ef7095caeae038e3"><td class="memItemLeft" align="right" valign="top">MANDRILL_API void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a05736420db26db44ef7095caeae038e3">createImageView</a> (VkImageAspectFlags aspectFlags, VkImageViewType viewType=VK_IMAGE_VIEW_TYPE_MAX_ENUM)</td></tr>
 <tr class="memdesc:a05736420db26db44ef7095caeae038e3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Create a default image view for <a class="el" href="classMandrill_1_1Image.html" title="Image class for managing Vulkan images. This class handles the creation and destruction of images,...">Image</a> object.  <br /></td></tr>
 <tr class="memitem:a7b051bc73aace63632b39c7a3984a9a2" id="r_a7b051bc73aace63632b39c7a3984a9a2"><td class="memItemLeft" align="right" valign="top">MANDRILL_API void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7b051bc73aace63632b39c7a3984a9a2">saveToPNG</a> (const std::filesystem::path &amp;path) const</td></tr>
-<tr class="memdesc:a7b051bc73aace63632b39c7a3984a9a2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Save the image to a PNG file. The image is blitted to a host-visible staging image first, so it has to be single-sampled, created with VK_IMAGE_USAGE_TRANSFER_SRC_BIT, and left in VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, which is where <a class="el" href="classMandrill_1_1Pass.html#a9a45a4f8bfe284b1e9f7551b07ec6b0d" title="End a pass.">Pass::end()</a> leaves the output of a pass. This is how a headless application gets its rendering out, in place of the screenshots <a class="el" href="classMandrill_1_1App.html" title="Base class for a Mandrill application. This class provides the basic functionality to create a window...">App</a> takes from the swapchain.  <br /></td></tr>
+<tr class="memdesc:a7b051bc73aace63632b39c7a3984a9a2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Save the image to a PNG file. The image has to be single-sampled, created with VK_IMAGE_USAGE_TRANSFER_SRC_BIT, and in VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, which is where <a class="el" href="classMandrill_1_1Pass.html#a9a45a4f8bfe284b1e9f7551b07ec6b0d" title="End a pass.">Pass::end()</a> leaves the output of a pass.  <br /></td></tr>
 <tr class="memitem:ab5f84e8992b00140708f0e354bf878cf" id="r_ab5f84e8992b00140708f0e354bf878cf"><td class="memItemLeft" align="right" valign="top">MANDRILL_API VkImage&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab5f84e8992b00140708f0e354bf878cf">getImage</a> () const</td></tr>
 <tr class="memdesc:ab5f84e8992b00140708f0e354bf878cf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the VkImage handle.  <br /></td></tr>
 <tr class="memitem:a98efa1338bf3ff4730abaeff78220ff2" id="r_a98efa1338bf3ff4730abaeff78220ff2"><td class="memItemLeft" align="right" valign="top">MANDRILL_API void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a98efa1338bf3ff4730abaeff78220ff2">setImageView</a> (VkImageView imageView)</td></tr>
@@ -127,7 +127,7 @@ MANDRILL_API&#160;</td><td class="memItemRight" valign="bottom"><b>~Image</b> ()
 <tr class="memitem:a6ee6de76b6c7ffbf9181d41188ba5d54" id="r_a6ee6de76b6c7ffbf9181d41188ba5d54"><td class="memItemLeft" align="right" valign="top">MANDRILL_API VkMemoryPropertyFlags&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6ee6de76b6c7ffbf9181d41188ba5d54">getProperties</a> () const</td></tr>
 <tr class="memdesc:a6ee6de76b6c7ffbf9181d41188ba5d54"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the memory property flags.  <br /></td></tr>
 <tr class="memitem:a53454546470487eea45b11e28fde0699" id="r_a53454546470487eea45b11e28fde0699"><td class="memItemLeft" align="right" valign="top">MANDRILL_API void *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a53454546470487eea45b11e28fde0699">getHostMap</a> () const</td></tr>
-<tr class="memdesc:a53454546470487eea45b11e28fde0699"><td class="mdescLeft">&#160;</td><td class="mdescRight">If the buffer memory is host-coherent, this returns the pointor to the memory.  <br /></td></tr>
+<tr class="memdesc:a53454546470487eea45b11e28fde0699"><td class="mdescLeft">&#160;</td><td class="mdescRight">If the image memory is host-coherent, this returns the pointer to the memory.  <br /></td></tr>
 <tr class="memitem:a2cfebd445b7da3c942a9b5c7f08c172a" id="r_a2cfebd445b7da3c942a9b5c7f08c172a"><td class="memItemLeft" align="right" valign="top">MANDRILL_API VkFormat&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2cfebd445b7da3c942a9b5c7f08c172a">getFormat</a> () const</td></tr>
 <tr class="memdesc:a2cfebd445b7da3c942a9b5c7f08c172a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the format of the image.  <br /></td></tr>
 <tr class="memitem:aedffe56ef9b9a82c257b8f7808b0e536" id="r_aedffe56ef9b9a82c257b8f7808b0e536"><td class="memItemLeft" align="right" valign="top">MANDRILL_API uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aedffe56ef9b9a82c257b8f7808b0e536">getWidth</a> () const</td></tr>
@@ -221,7 +221,7 @@ MANDRILL_API&#160;</td><td class="memItemRight" valign="bottom"><b>~Image</b> ()
     <tr><td class="paramname">tiling</td><td>Tiling mode to use</td></tr>
     <tr><td class="paramname">usage</td><td>How the image will be used</td></tr>
     <tr><td class="paramname">properties</td><td>Which memory properties to require</td></tr>
-    <tr><td class="paramname">type</td><td><a class="el" href="classMandrill_1_1Image.html" title="Image class for managing Vulkan images. This class handles the creation and destruction of images,...">Image</a> type. Defaults to deriving it from the extent, which cannot tell a 1 x 1 2D image from a 1D one, so pass it explicitly when the dimensionality matters</td></tr>
+    <tr><td class="paramname">type</td><td><a class="el" href="classMandrill_1_1Image.html" title="Image class for managing Vulkan images. This class handles the creation and destruction of images,...">Image</a> type. Derived from the extent by default, which cannot tell a 1x1 2D image from a 1D one</td></tr>
   </table>
   </dd>
 </dl>
@@ -311,7 +311,7 @@ MANDRILL_API&#160;</td><td class="memItemRight" valign="bottom"><b>~Image</b> ()
     <tr><td class="paramname">usage</td><td>How the image will be used</td></tr>
     <tr><td class="paramname">memory</td><td>Allocated memory to use for image</td></tr>
     <tr><td class="paramname">offset</td><td>Where in the allocated memory the image should be stored</td></tr>
-    <tr><td class="paramname">type</td><td><a class="el" href="classMandrill_1_1Image.html" title="Image class for managing Vulkan images. This class handles the creation and destruction of images,...">Image</a> type. Defaults to deriving it from the extent, which cannot tell a 1 x 1 2D image from a 1D one, so pass it explicitly when the dimensionality matters</td></tr>
+    <tr><td class="paramname">type</td><td><a class="el" href="classMandrill_1_1Image.html" title="Image class for managing Vulkan images. This class handles the creation and destruction of images,...">Image</a> type. Derived from the extent by default, which cannot tell a 1x1 2D image from a 1D one</td></tr>
   </table>
   </dd>
 </dl>
@@ -342,7 +342,7 @@ MANDRILL_API&#160;</td><td class="memItemRight" valign="bottom"><b>~Image</b> ()
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">aspectFlags</td><td>Aspect flags to use for image view</td></tr>
-    <tr><td class="paramname">viewType</td><td>View type. Defaults to matching the image type, which is what a shader sampling the image expects</td></tr>
+    <tr><td class="paramname">viewType</td><td>View type. Defaults to matching the image type</td></tr>
   </table>
   </dd>
 </dl>
@@ -373,7 +373,7 @@ MANDRILL_API&#160;</td><td class="memItemRight" valign="bottom"><b>~Image</b> ()
 </div><div class="memdoc">
 
 <p>Get the depth of the image. </p>
-<dl class="section return"><dt>Returns</dt><dd><a class="el" href="classMandrill_1_1Image.html" title="Image class for managing Vulkan images. This class handles the creation and destruction of images,...">Image</a> height</dd></dl>
+<dl class="section return"><dt>Returns</dt><dd><a class="el" href="classMandrill_1_1Image.html" title="Image class for managing Vulkan images. This class handles the creation and destruction of images,...">Image</a> depth</dd></dl>
 
 </div>
 </div>
@@ -456,8 +456,8 @@ MANDRILL_API&#160;</td><td class="memItemRight" valign="bottom"><b>~Image</b> ()
 </table>
 </div><div class="memdoc">
 
-<p>If the buffer memory is host-coherent, this returns the pointor to the memory. </p>
-<dl class="section return"><dt>Returns</dt><dd>Pointer to buffer memory, or nullptr</dd></dl>
+<p>If the image memory is host-coherent, this returns the pointer to the memory. </p>
+<dl class="section return"><dt>Returns</dt><dd>Pointer to image memory, or nullptr</dd></dl>
 
 </div>
 </div>
@@ -700,7 +700,7 @@ MANDRILL_API&#160;</td><td class="memItemRight" valign="bottom"><b>~Image</b> ()
       </table>
 </div><div class="memdoc">
 
-<p>Save the image to a PNG file. The image is blitted to a host-visible staging image first, so it has to be single-sampled, created with VK_IMAGE_USAGE_TRANSFER_SRC_BIT, and left in VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, which is where <a class="el" href="classMandrill_1_1Pass.html#a9a45a4f8bfe284b1e9f7551b07ec6b0d" title="End a pass.">Pass::end()</a> leaves the output of a pass. This is how a headless application gets its rendering out, in place of the screenshots <a class="el" href="classMandrill_1_1App.html" title="Base class for a Mandrill application. This class provides the basic functionality to create a window...">App</a> takes from the swapchain. </p>
+<p>Save the image to a PNG file. The image has to be single-sampled, created with VK_IMAGE_USAGE_TRANSFER_SRC_BIT, and in VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, which is where <a class="el" href="classMandrill_1_1Pass.html#a9a45a4f8bfe284b1e9f7551b07ec6b0d" title="End a pass.">Pass::end()</a> leaves the output of a pass. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">path</td><td>File to write to</td></tr>

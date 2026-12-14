@@ -30,7 +30,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="icon.png"/></td>
   <td id="projectalign">
-   <div id="projectname">Mandrill<span id="projectnumber">&#160;1.0.0-30-gd811bb3</span>
+   <div id="projectname">Mandrill<span id="projectnumber">&#160;1.0.0-32-g6ce2663</span>
    </div>
   </td>
  </tr>
@@ -116,13 +116,13 @@ Static Public Member Functions</h2></td></tr>
 <tr class="memitem:a4576dad7e5bfe226758ffb518d26aa91" id="r_a4576dad7e5bfe226758ffb518d26aa91"><td class="memItemLeft" align="right" valign="top">static MANDRILL_API void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4576dad7e5bfe226758ffb518d26aa91">imageBarrier</a> (VkCommandBuffer cmd, VkImage image, VkPipelineStageFlags2 srcStage, VkAccessFlags2 srcAccess, VkPipelineStageFlags2 dstStage, VkAccessFlags2 dstAccess, VkImageLayout oldLayout, VkImageLayout newLayout, VkImageSubresourceRange *pSubresourceRange=nullptr)</td></tr>
 <tr class="memdesc:a4576dad7e5bfe226758ffb518d26aa91"><td class="mdescLeft">&#160;</td><td class="mdescRight">Create an image barrier with layout transition.  <br /></td></tr>
 <tr class="memitem:a15ecaa34658107c3c308cf5fb3d4eb5d" id="r_a15ecaa34658107c3c308cf5fb3d4eb5d"><td class="memItemLeft" align="right" valign="top">static MANDRILL_API void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a15ecaa34658107c3c308cf5fb3d4eb5d">bufferBarrier</a> (VkCommandBuffer cmd, VkBuffer buffer, VkPipelineStageFlags2 srcStage, VkAccessFlags2 srcAccess, VkPipelineStageFlags2 dstStage, VkAccessFlags2 dstAccess, VkDeviceSize offset=0, VkDeviceSize size=VK_WHOLE_SIZE)</td></tr>
-<tr class="memdesc:a15ecaa34658107c3c308cf5fb3d4eb5d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Create a buffer barrier. Use this to order accesses to a buffer that is written by one stage and read by another, such as a storage buffer that a compute shader updates before a vertex shader reads it.  <br /></td></tr>
+<tr class="memdesc:a15ecaa34658107c3c308cf5fb3d4eb5d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Create a buffer barrier.  <br /></td></tr>
 <tr class="memitem:afeb16769b4ce1fb34b0fa16722ff4ba5" id="r_afeb16769b4ce1fb34b0fa16722ff4ba5"><td class="memItemLeft" align="right" valign="top">static MANDRILL_API void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afeb16769b4ce1fb34b0fa16722ff4ba5">copyBufferToImage</a> (VkCommandBuffer cmd, VkBuffer buffer, VkImage image, uint32_t width, uint32_t height, uint32_t depth)</td></tr>
 <tr class="memdesc:afeb16769b4ce1fb34b0fa16722ff4ba5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copy a buffer to an image.  <br /></td></tr>
 <tr class="memitem:a8d2fd52725d98056300f4ea696fbb554" id="r_a8d2fd52725d98056300f4ea696fbb554"><td class="memItemLeft" align="right" valign="top">static MANDRILL_API void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8d2fd52725d98056300f4ea696fbb554">copyImageToBuffer</a> (VkCommandBuffer cmd, VkImage image, VkBuffer buffer, uint32_t width, uint32_t height, uint32_t depth)</td></tr>
 <tr class="memdesc:a8d2fd52725d98056300f4ea696fbb554"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copy an image to a buffer.  <br /></td></tr>
 <tr class="memitem:a0f3a7240e717fb4c4b6801f286282cba" id="r_a0f3a7240e717fb4c4b6801f286282cba"><td class="memItemLeft" align="right" valign="top">static MANDRILL_API VkDeviceSize&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0f3a7240e717fb4c4b6801f286282cba">alignTo</a> (VkDeviceSize value, VkDeviceSize alignment)</td></tr>
-<tr class="memdesc:a0f3a7240e717fb4c4b6801f286282cba"><td class="mdescLeft">&#160;</td><td class="mdescRight">Aligne a value to a given alignment.  <br /></td></tr>
+<tr class="memdesc:a0f3a7240e717fb4c4b6801f286282cba"><td class="mdescLeft">&#160;</td><td class="mdescRight">Align a value to a given alignment.  <br /></td></tr>
 <tr class="memitem:ac11fb7e1218164e1e94e89ea9d3e8987" id="r_ac11fb7e1218164e1e94e89ea9d3e8987"><td class="memItemLeft" align="right" valign="top">static MANDRILL_API float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac11fb7e1218164e1e94e89ea9d3e8987">random</a> (bool reset=false)</td></tr>
 <tr class="memdesc:ac11fb7e1218164e1e94e89ea9d3e8987"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return a random value from the interval [0.0, 1.0).  <br /></td></tr>
 </table>
@@ -156,7 +156,7 @@ Static Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Aligne a value to a given alignment. </p>
+<p>Align a value to a given alignment. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">value</td><td>Value to align</td></tr>
@@ -225,7 +225,7 @@ Static Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Create a buffer barrier. Use this to order accesses to a buffer that is written by one stage and read by another, such as a storage buffer that a compute shader updates before a vertex shader reads it. </p>
+<p>Create a buffer barrier. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">cmd</td><td>Command buffer to use</td></tr>
@@ -656,7 +656,7 @@ Static Public Member Functions</h2></td></tr>
     <tr><td class="paramname">srcStage</td><td>Stage the barrier has to wait for</td></tr>
     <tr><td class="paramname">srcAccess</td><td>Type of access the barrier has to wait for</td></tr>
     <tr><td class="paramname">dstStage</td><td>Stage when the barrier has to be finished</td></tr>
-    <tr><td class="paramname">dstAccess</td><td>Type of access the barrer must be ready for when finished</td></tr>
+    <tr><td class="paramname">dstAccess</td><td>Type of access the barrier must be ready for when finished</td></tr>
     <tr><td class="paramname">oldLayout</td><td>Old image layout</td></tr>
     <tr><td class="paramname">newLayout</td><td>New image layout</td></tr>
     <tr><td class="paramname">pSubresourceRange</td><td>Subresource range to use, or nullptr</td></tr>

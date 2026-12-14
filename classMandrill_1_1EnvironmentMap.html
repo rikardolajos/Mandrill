@@ -30,7 +30,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="icon.png"/></td>
   <td id="projectalign">
-   <div id="projectname">Mandrill<span id="projectnumber">&#160;1.0.0-30-gd811bb3</span>
+   <div id="projectname">Mandrill<span id="projectnumber">&#160;1.0.0-32-g6ce2663</span>
    </div>
   </td>
  </tr>
@@ -104,9 +104,9 @@ $(function(){initNavTree('classMandrill_1_1EnvironmentMap.html','','classMandril
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a6f775ff54f33021c6256a1f4f6854d97" id="r_a6f775ff54f33021c6256a1f4f6854d97"><td class="memItemLeft" align="right" valign="top">MANDRILL_API&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6f775ff54f33021c6256a1f4f6854d97">EnvironmentMap</a> (ptr&lt; <a class="el" href="classMandrill_1_1Device.html">Device</a> &gt; pDevice, const std::filesystem::path &amp;path, VkFormat format=VK_FORMAT_R32G32B32A32_SFLOAT)</td></tr>
-<tr class="memdesc:a6f775ff54f33021c6256a1f4f6854d97"><td class="mdescLeft">&#160;</td><td class="mdescRight">Create an environment map from a file. Use a floating-point format to keep the dynamic range of HDR files, which is what makes importance sampling worthwhile in the first place.  <br /></td></tr>
+<tr class="memdesc:a6f775ff54f33021c6256a1f4f6854d97"><td class="mdescLeft">&#160;</td><td class="mdescRight">Create an environment map from a file. Use a floating-point format to keep the dynamic range of HDR files.  <br /></td></tr>
 <tr class="memitem:a3c4c12f0cb7e2ff5929ccc9abb3202f4" id="r_a3c4c12f0cb7e2ff5929ccc9abb3202f4"><td class="memItemLeft" align="right" valign="top">MANDRILL_API&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3c4c12f0cb7e2ff5929ccc9abb3202f4">EnvironmentMap</a> (ptr&lt; <a class="el" href="classMandrill_1_1Device.html">Device</a> &gt; pDevice)</td></tr>
-<tr class="memdesc:a3c4c12f0cb7e2ff5929ccc9abb3202f4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Create a uniform white environment map of a single texel. Useful as a placeholder before a map has been loaded, so that descriptors can be created and bound regardless.  <br /></td></tr>
+<tr class="memdesc:a3c4c12f0cb7e2ff5929ccc9abb3202f4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Create a uniform white environment map of a single texel, to use as a placeholder.  <br /></td></tr>
 <tr class="memitem:a77218340957b486754db0ff73f37c8da" id="r_a77218340957b486754db0ff73f37c8da"><td class="memItemLeft" align="right" valign="top"><a id="a77218340957b486754db0ff73f37c8da" name="a77218340957b486754db0ff73f37c8da"></a>
 MANDRILL_API&#160;</td><td class="memItemRight" valign="bottom"><b>~EnvironmentMap</b> ()</td></tr>
 <tr class="memdesc:a77218340957b486754db0ff73f37c8da"><td class="mdescLeft">&#160;</td><td class="mdescRight">Destructor for environment map. <br /></td></tr>
@@ -123,8 +123,7 @@ MANDRILL_API&#160;</td><td class="memItemRight" valign="bottom"><b>~EnvironmentM
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Environment map stored as a lat-long texture, together with a distribution for importance sampling it. </p>
-<p>A renderer that samples light directions uniformly will rarely hit a small bright region such as a sun, and the few paths that do hit it carry an enormous weight. That shows up as fireflies. The distribution built here lets directions be sampled proportionally to the radiance arriving from them instead, which removes that variance.</p>
-<p>The distribution is piecewise-constant over the texels, weighted by luminance and by the sine of the polar angle (the latter because rows near the poles cover less solid angle). It is exposed as two storage buffers holding cumulative distribution functions, both normalized to [0, 1]: </p><ul>
+<p>The distribution is piecewise-constant over the texels, weighted by luminance and by the sine of the polar angle. It is stored in two buffers holding cumulative distribution functions, both normalized to [0, 1]: </p><ul>
 <li>
 A marginal CDF over the rows, holding height + 1 values. </li>
 <li>
@@ -155,8 +154,7 @@ A conditional CDF over the texels within each row, holding height * (width + 1) 
       </table>
 </div><div class="memdoc">
 
-<p>Create an environment map from a file. Use a floating-point format to keep the dynamic range of HDR files, which is what makes importance sampling worthwhile in the first place. </p>
-<p>Note that the file is read twice, once for the texture and once for the sampling distribution.</p>
+<p>Create an environment map from a file. Use a floating-point format to keep the dynamic range of HDR files. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">pDevice</td><td><a class="el" href="classMandrill_1_1Device.html" title="Device class abstracting the physical and logical Vulkan device, as well as handling extensions and f...">Device</a> to use</td></tr>
@@ -183,7 +181,7 @@ A conditional CDF over the texels within each row, holding height * (width + 1) 
       </table>
 </div><div class="memdoc">
 
-<p>Create a uniform white environment map of a single texel. Useful as a placeholder before a map has been loaded, so that descriptors can be created and bound regardless. </p>
+<p>Create a uniform white environment map of a single texel, to use as a placeholder. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">pDevice</td><td><a class="el" href="classMandrill_1_1Device.html" title="Device class abstracting the physical and logical Vulkan device, as well as handling extensions and f...">Device</a> to use</td></tr>

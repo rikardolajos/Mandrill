@@ -30,7 +30,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="icon.png"/></td>
   <td id="projectalign">
-   <div id="projectname">Mandrill<span id="projectnumber">&#160;1.0.0-30-gd811bb3</span>
+   <div id="projectname">Mandrill<span id="projectnumber">&#160;1.0.0-32-g6ce2663</span>
    </div>
   </td>
  </tr>
@@ -122,11 +122,11 @@ MANDRILL_API&#160;</td><td class="memItemRight" valign="bottom"><b>~Scene</b> ()
 <tr class="memdesc:a2715b11db38a70753f26d66b32581e18"><td class="mdescLeft">&#160;</td><td class="mdescRight">Add several meshes to a scene by reading them from an OBJ- or GLTF/GLB-file.  <br /></td></tr>
 <tr class="memitem:a614c3b2be3acf93f0014ffd68dd38aec" id="r_a614c3b2be3acf93f0014ffd68dd38aec"><td class="memItemLeft" align="right" valign="top"><a id="a614c3b2be3acf93f0014ffd68dd38aec" name="a614c3b2be3acf93f0014ffd68dd38aec"></a>
 MANDRILL_API void&#160;</td><td class="memItemRight" valign="bottom"><b>compile</b> ()</td></tr>
-<tr class="memdesc:a614c3b2be3acf93f0014ffd68dd38aec"><td class="mdescLeft">&#160;</td><td class="mdescRight">Calculate sizes of buffers and allocate resources. Call this after all nodes have been added. <a class="el" href="classMandrill_1_1Node.html" title="Scene node class for managing a single node in a scene graph. This class can hold meshes and transfor...">Node</a> transforms get one copy per frame in flight, as the device is set up for. <br /></td></tr>
+<tr class="memdesc:a614c3b2be3acf93f0014ffd68dd38aec"><td class="mdescLeft">&#160;</td><td class="mdescRight">Calculate sizes of buffers and allocate resources. Call this after all nodes have been added. <a class="el" href="classMandrill_1_1Node.html" title="Scene node class for managing a single node in a scene graph. This class can hold meshes and transfor...">Node</a> transforms get one copy per frame in flight. <br /></td></tr>
 <tr class="memitem:a60cd7b3950790ea04f0eac9982943b69" id="r_a60cd7b3950790ea04f0eac9982943b69"><td class="memItemLeft" align="right" valign="top">MANDRILL_API void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a60cd7b3950790ea04f0eac9982943b69">createDescriptors</a> (ptr&lt; <a class="el" href="classMandrill_1_1Camera.html">Camera</a> &gt; pCamera)</td></tr>
-<tr class="memdesc:a60cd7b3950790ea04f0eac9982943b69"><td class="mdescLeft">&#160;</td><td class="mdescRight">Attach the scene's resources to the shaders its nodes are rendered with.  <br /></td></tr>
+<tr class="memdesc:a60cd7b3950790ea04f0eac9982943b69"><td class="mdescLeft">&#160;</td><td class="mdescRight">Attach the scene's resources to the shaders of the node pipelines, so the pipelines have to be set before this is called. A node can later be switched to another pipeline, as long as it uses one of the same shaders.  <br /></td></tr>
 <tr class="memitem:a74598545d8b543a9a123fa118dc7639c" id="r_a74598545d8b543a9a123fa118dc7639c"><td class="memItemLeft" align="right" valign="top">MANDRILL_API void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a74598545d8b543a9a123fa118dc7639c">createRayTracingDescriptors</a> (ptr&lt; <a class="el" href="classMandrill_1_1Shader.html">Shader</a> &gt; pShader, ptr&lt; <a class="el" href="classMandrill_1_1Camera.html">Camera</a> &gt; pCamera, const ptr&lt; <a class="el" href="classMandrill_1_1AccelerationStructure.html">AccelerationStructure</a> &gt; pAccelerationStructure)</td></tr>
-<tr class="memdesc:a74598545d8b543a9a123fa118dc7639c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Attach the scene's resources to a ray-tracing shader.  <br /></td></tr>
+<tr class="memdesc:a74598545d8b543a9a123fa118dc7639c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Attach the scene's resources to a ray-tracing shader. As with <a class="el" href="#a60cd7b3950790ea04f0eac9982943b69" title="Attach the scene&#39;s resources to the shaders of the node pipelines, so the pipelines have to be set be...">createDescriptors()</a>, resources are matched by name:  <br /></td></tr>
 <tr class="memitem:aba588e677211de76531221b7b5a1d42d" id="r_aba588e677211de76531221b7b5a1d42d"><td class="memItemLeft" align="right" valign="top">MANDRILL_API void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aba588e677211de76531221b7b5a1d42d">syncToDevice</a> ()</td></tr>
 <tr class="memdesc:aba588e677211de76531221b7b5a1d42d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Synchronize buffers to device.  <br /></td></tr>
 <tr class="memitem:acb306e7db8f71cb20f51bffe7c1a0069" id="r_acb306e7db8f71cb20f51bffe7c1a0069"><td class="memItemLeft" align="right" valign="top">MANDRILL_API Node &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acb306e7db8f71cb20f51bffe7c1a0069">getNode</a> (uint32_t nodeIndex)</td></tr>
@@ -154,7 +154,7 @@ MANDRILL_API void&#160;</td><td class="memItemRight" valign="bottom"><b>compile<
 <tr class="memitem:a1e701503ed28e0ac2602271aa76d1237" id="r_a1e701503ed28e0ac2602271aa76d1237"><td class="memItemLeft" align="right" valign="top">MANDRILL_API VkDeviceAddress&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1e701503ed28e0ac2602271aa76d1237">getMeshIndexAddress</a> (uint32_t meshIndex) const</td></tr>
 <tr class="memdesc:a1e701503ed28e0ac2602271aa76d1237"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the address of a mesh's indices buffer.  <br /></td></tr>
 <tr class="memitem:a6b6f635c7ee9dad3cb04cf671caa60b0" id="r_a6b6f635c7ee9dad3cb04cf671caa60b0"><td class="memItemLeft" align="right" valign="top">MANDRILL_API uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6b6f635c7ee9dad3cb04cf671caa60b0">getMeshMaterialIndex</a> (uint32_t meshIndex) const</td></tr>
-<tr class="memdesc:a6b6f635c7ee9dad3cb04cf671caa60b0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the matieral index of a mesh.  <br /></td></tr>
+<tr class="memdesc:a6b6f635c7ee9dad3cb04cf671caa60b0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the material index of a mesh.  <br /></td></tr>
 <tr class="memitem:a5abc551f256ae0d59509d96d5f7626a7" id="r_a5abc551f256ae0d59509d96d5f7626a7"><td class="memItemLeft" align="right" valign="top">MANDRILL_API void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5abc551f256ae0d59509d96d5f7626a7">setEnvironmentMap</a> (ptr&lt; <a class="el" href="classMandrill_1_1Texture.html">Texture</a> &gt; pTexture)</td></tr>
 <tr class="memdesc:a5abc551f256ae0d59509d96d5f7626a7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set an environment map for the scene.  <br /></td></tr>
 </table>
@@ -347,9 +347,8 @@ MANDRILL_API void&#160;</td><td class="memItemRight" valign="bottom"><b>compile<
       </table>
 </div><div class="memdoc">
 
-<p>Attach the scene's resources to the shaders its nodes are rendered with. </p>
-<p>Which shaders those are is taken from the pipelines the nodes carry, so every node has to have its pipeline set before this is called. Nodes may well use different pipelines, and those pipelines may use different shaders; each distinct shader gets the resources attached to it and a set of materials prepared for it. Swapping a node to another pipeline afterwards is fine as long as it uses a shader that was present here, which is the case when the pipelines only differ in state.</p>
-<p>Resources are matched to a shader by the name they are declared with, not by set and binding number, so the shader decides where they end up. Declare them like this, in any set and at any binding: </p><table class="doxtable">
+<p>Attach the scene's resources to the shaders of the node pipelines, so the pipelines have to be set before this is called. A node can later be switched to another pipeline, as long as it uses one of the same shaders. </p>
+<p>Resources are matched by name, so they can be declared in any set and at any binding: </p><table class="doxtable">
 <caption>Resources the scene expects to find in the shader </caption>
 <tr>
 <th>Name in shader </th><th>Contents </th><th>Declared as </th><th></th></tr>
@@ -358,7 +357,7 @@ MANDRILL_API void&#160;</td><td class="memItemRight" valign="bottom"><b>compile<
 <tr>
 <td>mesh </td><td><a class="el" href="classMandrill_1_1Node.html" title="Scene node class for managing a single node in a scene graph. This class can hold meshes and transfor...">Node</a> model matrix (mat4) </td><td>uniform block named *Dynamic </td></tr>
 <tr>
-<td>materialParams </td><td>Material parameters (struct <a class="el" href="structMandrill_1_1MaterialParams.html" title="Material parameters on glTF&#39;s metallic-roughness basis, which is what both loaders convert into....">MaterialParams</a>) </td><td>uniform block </td></tr>
+<td>materialParams </td><td>Material parameters (struct <a class="el" href="structMandrill_1_1MaterialParams.html" title="Material parameters following the glTF metallic-roughness model, with the same defaults as glTF....">MaterialParams</a>) </td><td>uniform block </td></tr>
 <tr>
 <td>baseColorTexture </td><td>Material base color texture </td><td>sampler2D </td></tr>
 <tr>
@@ -372,9 +371,7 @@ MANDRILL_API void&#160;</td><td class="memItemRight" valign="bottom"><b>compile<
 <tr>
 <td>environmentMap </td><td>Environment map texture </td><td>sampler2D, optional </td></tr>
 </table>
-<p>The camera and the node transforms live in one buffer each that is rebound with a dynamic offset, which is why their blocks have to be named with a *Dynamic suffix. They are bound with different offsets, so they have to be in separate sets.</p>
-<p>A whole material is bound in one go for every mesh, so the material resources all have to share one set, declared in the order they are listed above. That set is found from baseColorTexture.</p>
-<p>Only the environment map is optional. A shader that does not declare it simply renders without one.</p>
+<p>The camera and mesh blocks are bound with dynamic offsets, so their names need the *Dynamic suffix and they have to be in separate sets. The material resources have to be in one set, declared in the order listed above. The environment map is optional.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">pCamera</td><td><a class="el" href="classMandrill_1_1Camera.html" title="Camera class for managing camera properties and transformations in a 3D scene.">Camera</a> whose matrices the scene is rendered with</td></tr>
@@ -408,8 +405,8 @@ MANDRILL_API void&#160;</td><td class="memItemRight" valign="bottom"><b>compile<
       </table>
 </div><div class="memdoc">
 
-<p>Attach the scene's resources to a ray-tracing shader. </p>
-<p>As with <a class="el" href="#a60cd7b3950790ea04f0eac9982943b69" title="Attach the scene&#39;s resources to the shaders its nodes are rendered with.">createDescriptors()</a>, resources are matched by the name they are declared with rather than by set and binding number: </p><table class="doxtable">
+<p>Attach the scene's resources to a ray-tracing shader. As with <a class="el" href="#a60cd7b3950790ea04f0eac9982943b69" title="Attach the scene&#39;s resources to the shaders of the node pipelines, so the pipelines have to be set be...">createDescriptors()</a>, resources are matched by name: </p>
+<table class="doxtable">
 <caption>Resources the scene expects to find in the shader </caption>
 <tr>
 <th>Name in shader </th><th>Contents </th><th>Declared as </th><th></th></tr>
@@ -430,8 +427,7 @@ MANDRILL_API void&#160;</td><td class="memItemRight" valign="bottom"><b>compile<
 <tr>
 <td>environmentMap </td><td>Environment map texture </td><td>sampler2D, optional </td></tr>
 </table>
-<p>A buffer block needs an instance name for the scene to find it, since a block declared without one is only reachable through its block type name. The texture array has to be sized by a specialization constant that is set to <a class="el" href="#a4b329e736e2589d37fab785fba379969" title="Get the number of textures in the scene.">Scene::getTextureCount()</a>.</p>
-<p>Nothing varies per dispatch the way a node transform varies per draw, so the scene has no bind function of its own here. Bind everything, the scene's resources and the application's alike, with a single call to Shader::bindResources(cmd, bindPoint) before tracing.</p>
+<p>The buffer blocks need instance names. The texture array has to be sized by a specialization constant set to <a class="el" href="#a4b329e736e2589d37fab785fba379969" title="Get the number of textures in the scene.">Scene::getTextureCount()</a>. Bind the resources with <a class="el" href="classMandrill_1_1Shader.html#ac15c098db6d9dfe90d9bcadb70bf1659" title="Bind every descriptor set that has resources attached to it, using the current frame&#39;s copy of any pe...">Shader::bindResources()</a> before tracing.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">pShader</td><td><a class="el" href="classMandrill_1_1Shader.html" title="Shader class that abstracts the handling of Vulkan shaders. This class manages shader modules and hot...">Shader</a> the scene is traced with, used to attach the resources</td></tr>
@@ -587,7 +583,7 @@ MANDRILL_API void&#160;</td><td class="memItemRight" valign="bottom"><b>compile<
 <p>Get the number of indices in a mesh. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">meshIndex</td><td>Index of mesh to get the vertices from</td></tr>
+    <tr><td class="paramname">meshIndex</td><td>Index of mesh to get the indices from</td></tr>
   </table>
   </dd>
 </dl>
@@ -618,7 +614,7 @@ MANDRILL_API void&#160;</td><td class="memItemRight" valign="bottom"><b>compile<
 </table>
 </div><div class="memdoc">
 
-<p>Get the matieral index of a mesh. </p>
+<p>Get the material index of a mesh. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">meshIndex</td><td>Index of the mesh to look up</td></tr>

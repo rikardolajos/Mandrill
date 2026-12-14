@@ -30,7 +30,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="icon.png"/></td>
   <td id="projectalign">
-   <div id="projectname">Mandrill<span id="projectnumber">&#160;1.0.0-30-gd811bb3</span>
+   <div id="projectname">Mandrill<span id="projectnumber">&#160;1.0.0-32-g6ce2663</span>
    </div>
   </td>
  </tr>
@@ -104,7 +104,7 @@ $(function(){initNavTree('classMandrill_1_1Camera.html','','classMandrill_1_1Cam
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a90538918b8b1dc447bc869f9423ddaf5" id="r_a90538918b8b1dc447bc869f9423ddaf5"><td class="memItemLeft" align="right" valign="top">MANDRILL_API&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a90538918b8b1dc447bc869f9423ddaf5">Camera</a> (ptr&lt; <a class="el" href="classMandrill_1_1Device.html">Device</a> &gt; pDevice)</td></tr>
-<tr class="memdesc:a90538918b8b1dc447bc869f9423ddaf5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Create a new camera. The matrices are kept in one copy per frame in flight, as the device is set up for.  <br /></td></tr>
+<tr class="memdesc:a90538918b8b1dc447bc869f9423ddaf5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Create a new camera. The matrices are kept in one copy per frame in flight.  <br /></td></tr>
 <tr class="memitem:ad1897942d0ccf91052386388a497349f" id="r_ad1897942d0ccf91052386388a497349f"><td class="memItemLeft" align="right" valign="top"><a id="ad1897942d0ccf91052386388a497349f" name="ad1897942d0ccf91052386388a497349f"></a>
 MANDRILL_API&#160;</td><td class="memItemRight" valign="bottom"><b>~Camera</b> ()</td></tr>
 <tr class="memdesc:ad1897942d0ccf91052386388a497349f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Destructor of camera. <br /></td></tr>
@@ -151,7 +151,7 @@ MANDRILL_API&#160;</td><td class="memItemRight" valign="bottom"><b>~Camera</b> (
 <tr class="memitem:af52c97572782a5fb42bb52e08d8a7386" id="r_af52c97572782a5fb42bb52e08d8a7386"><td class="memItemLeft" align="right" valign="top">MANDRILL_API ptr&lt; <a class="el" href="classMandrill_1_1DynamicBuffer.html">DynamicBuffer</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af52c97572782a5fb42bb52e08d8a7386">getUniformBuffer</a> () const</td></tr>
 <tr class="memdesc:af52c97572782a5fb42bb52e08d8a7386"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the buffer containing the camera matrices, with one copy per frame in flight. Attach this to a shader resource, or use it for custom descriptor creation.  <br /></td></tr>
 <tr class="memitem:a54b343677895d976ffbd3022e7a19062" id="r_a54b343677895d976ffbd3022e7a19062"><td class="memItemLeft" align="right" valign="top">MANDRILL_API uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a54b343677895d976ffbd3022e7a19062">getDynamicOffset</a> (uint32_t frameInFlightIndex=kCurrentFrameInFlight) const</td></tr>
-<tr class="memdesc:a54b343677895d976ffbd3022e7a19062"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the offset that selects a frame's copy of the camera matrices when binding a descriptor. Only needed when binding a descriptor by hand, a shader that the uniform buffer is attached to works this out itself.  <br /></td></tr>
+<tr class="memdesc:a54b343677895d976ffbd3022e7a19062"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the dynamic offset of a frame's copy of the camera matrices. Only needed when binding descriptors manually.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p><a class="el" href="classMandrill_1_1Camera.html" title="Camera class for managing camera properties and transformations in a 3D scene.">Camera</a> class for managing camera properties and transformations in a 3D scene. </p>
@@ -171,7 +171,7 @@ MANDRILL_API&#160;</td><td class="memItemRight" valign="bottom"><b>~Camera</b> (
       </table>
 </div><div class="memdoc">
 
-<p>Create a new camera. The matrices are kept in one copy per frame in flight, as the device is set up for. </p>
+<p>Create a new camera. The matrices are kept in one copy per frame in flight. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">pDevice</td><td><a class="el" href="classMandrill_1_1Device.html" title="Device class abstracting the physical and logical Vulkan device, as well as handling extensions and f...">Device</a> to use</td></tr>
@@ -266,7 +266,7 @@ MANDRILL_API&#160;</td><td class="memItemRight" valign="bottom"><b>~Camera</b> (
 </table>
 </div><div class="memdoc">
 
-<p>Get the offset that selects a frame's copy of the camera matrices when binding a descriptor. Only needed when binding a descriptor by hand, a shader that the uniform buffer is attached to works this out itself. </p>
+<p>Get the dynamic offset of a frame's copy of the camera matrices. Only needed when binding descriptors manually. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">frameInFlightIndex</td><td>Which copy of the matrices to select, the current frame by default</td></tr>
@@ -651,7 +651,7 @@ MANDRILL_API&#160;</td><td class="memItemRight" valign="bottom"><b>~Camera</b> (
 <p>Set the orthographic size of the camera. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">orthoSize</td><td>Orthographics size</td></tr>
+    <tr><td class="paramname">orthoSize</td><td>Orthographic size</td></tr>
   </table>
   </dd>
 </dl>
@@ -709,7 +709,7 @@ MANDRILL_API&#160;</td><td class="memItemRight" valign="bottom"><b>~Camera</b> (
 <p>Set the projection of the camera. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">projectionType</td><td>Perspective or othographic projection</td></tr>
+    <tr><td class="paramname">projectionType</td><td>Perspective or orthographic projection</td></tr>
   </table>
   </dd>
 </dl>
@@ -775,7 +775,7 @@ MANDRILL_API&#160;</td><td class="memItemRight" valign="bottom"><b>~Camera</b> (
 <p>Set the up direction of the camera. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">up</td><td>New up direciton</td></tr>
+    <tr><td class="paramname">up</td><td>New up direction</td></tr>
   </table>
   </dd>
 </dl>

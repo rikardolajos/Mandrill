@@ -30,7 +30,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="icon.png"/></td>
   <td id="projectalign">
-   <div id="projectname">Mandrill<span id="projectnumber">&#160;1.0.0-30-gd811bb3</span>
+   <div id="projectname">Mandrill<span id="projectnumber">&#160;1.0.0-32-g6ce2663</span>
    </div>
   </td>
  </tr>
@@ -108,7 +108,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ac0e43438f192ded5c53419efad2cf51b" id="r_ac0e43438f192ded5c53419efad2cf51b"><td class="memItemLeft" align="right" valign="top">MANDRILL_API&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac0e43438f192ded5c53419efad2cf51b">Pass</a> (ptr&lt; <a class="el" href="classMandrill_1_1Device.html">Device</a> &gt; pDevice, VkExtent2D extent, VkFormat format, uint32_t colorAttachmentCount=1, bool depthAttachment=true, VkSampleCountFlagBits sampleCount=VK_SAMPLE_COUNT_1_BIT)</td></tr>
 <tr class="memdesc:ac0e43438f192ded5c53419efad2cf51b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Create a pass with implicit attachments, given a certain extent and format. Same format will be used for all color attachments.  <br /></td></tr>
 <tr class="memitem:a38453d92c152d052bf4d1df664b2b672" id="r_a38453d92c152d052bf4d1df664b2b672"><td class="memItemLeft" align="right" valign="top">MANDRILL_API&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a38453d92c152d052bf4d1df664b2b672">Pass</a> (ptr&lt; <a class="el" href="classMandrill_1_1Device.html">Device</a> &gt; pDevice, VkExtent2D extent, std::vector&lt; VkFormat &gt; formats, bool depthAttachment=true, VkSampleCountFlagBits sampleCount=VK_SAMPLE_COUNT_1_BIT)</td></tr>
-<tr class="memdesc:a38453d92c152d052bf4d1df664b2b672"><td class="mdescLeft">&#160;</td><td class="mdescRight">Create a pass with implicit attachments, given a certain extent and format. The list of formats will create mathcing color attachments.  <br /></td></tr>
+<tr class="memdesc:a38453d92c152d052bf4d1df664b2b672"><td class="mdescLeft">&#160;</td><td class="mdescRight">Create a pass with implicit attachments, given a certain extent and format. The list of formats will create matching color attachments.  <br /></td></tr>
 <tr class="memitem:abe2fe9b29d21424fe4b410fc8e98606c" id="r_abe2fe9b29d21424fe4b410fc8e98606c"><td class="memItemLeft" align="right" valign="top"><a id="abe2fe9b29d21424fe4b410fc8e98606c" name="abe2fe9b29d21424fe4b410fc8e98606c"></a>
 MANDRILL_API&#160;</td><td class="memItemRight" valign="bottom"><b>~Pass</b> ()</td></tr>
 <tr class="memdesc:abe2fe9b29d21424fe4b410fc8e98606c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Destructor for pass. <br /></td></tr>
@@ -119,7 +119,7 @@ MANDRILL_API&#160;</td><td class="memItemRight" valign="bottom"><b>~Pass</b> ()<
 <tr class="memitem:a8be4ac8ecf86d0998d8b7e8eda150381" id="r_a8be4ac8ecf86d0998d8b7e8eda150381"><td class="memItemLeft" align="right" valign="top">MANDRILL_API void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8be4ac8ecf86d0998d8b7e8eda150381">begin</a> (VkCommandBuffer cmd)</td></tr>
 <tr class="memdesc:a8be4ac8ecf86d0998d8b7e8eda150381"><td class="mdescLeft">&#160;</td><td class="mdescRight">Begin a pass without clearing the color attachments.  <br /></td></tr>
 <tr class="memitem:aca56d83db10549ef6f69dc7decc792c6" id="r_aca56d83db10549ef6f69dc7decc792c6"><td class="memItemLeft" align="right" valign="top">MANDRILL_API void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aca56d83db10549ef6f69dc7decc792c6">begin</a> (VkCommandBuffer cmd, glm::vec4 clearColor, VkClearDepthStencilValue clearDepthStencil={.depth=1.0f,.stencil=0}, VkAttachmentLoadOp loadOpColor=VK_ATTACHMENT_LOAD_OP_CLEAR, VkAttachmentLoadOp loadOpDepth=VK_ATTACHMENT_LOAD_OP_CLEAR)</td></tr>
-<tr class="memdesc:aca56d83db10549ef6f69dc7decc792c6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Begin a pass with same clearing of the color attachments.  <br /></td></tr>
+<tr class="memdesc:aca56d83db10549ef6f69dc7decc792c6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Begin a pass with the same clear value for all color attachments.  <br /></td></tr>
 <tr class="memitem:ac9faaa61feb8f6f1e57b266679482595" id="r_ac9faaa61feb8f6f1e57b266679482595"><td class="memItemLeft" align="right" valign="top">MANDRILL_API void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac9faaa61feb8f6f1e57b266679482595">begin</a> (VkCommandBuffer cmd, std::vector&lt; glm::vec4 &gt; clearColors, VkClearDepthStencilValue clearDepthStencil={.depth=1.0f,.stencil=0}, VkAttachmentLoadOp loadOpColor=VK_ATTACHMENT_LOAD_OP_CLEAR, VkAttachmentLoadOp loadOpDepth=VK_ATTACHMENT_LOAD_OP_CLEAR)</td></tr>
 <tr class="memdesc:ac9faaa61feb8f6f1e57b266679482595"><td class="mdescLeft">&#160;</td><td class="mdescRight">Begin a pass with explicit clearing of the color attachments.  <br /></td></tr>
 <tr class="memitem:a35d3d1b54c44df4495e12002e4ac6f54" id="r_a35d3d1b54c44df4495e12002e4ac6f54"><td class="memItemLeft" align="right" valign="top">MANDRILL_API void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a35d3d1b54c44df4495e12002e4ac6f54">begin</a> (VkCommandBuffer cmd, ptr&lt; <a class="el" href="classMandrill_1_1Image.html">Image</a> &gt; pImage)</td></tr>
@@ -137,7 +137,7 @@ MANDRILL_API&#160;</td><td class="memItemRight" valign="bottom"><b>~Pass</b> ()<
 <tr class="memitem:aafe0b999926502888f980bbd90228e2d" id="r_aafe0b999926502888f980bbd90228e2d"><td class="memItemLeft" align="right" valign="top">MANDRILL_API const std::vector&lt; ptr&lt; <a class="el" href="classMandrill_1_1Image.html">Image</a> &gt; &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aafe0b999926502888f980bbd90228e2d">getColorAttachments</a> () const</td></tr>
 <tr class="memdesc:aafe0b999926502888f980bbd90228e2d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the list of color attachments of the pass.  <br /></td></tr>
 <tr class="memitem:abfa8d20c0329d2a0e5186f36fea0630b" id="r_abfa8d20c0329d2a0e5186f36fea0630b"><td class="memItemLeft" align="right" valign="top">MANDRILL_API ptr&lt; <a class="el" href="classMandrill_1_1Image.html">Image</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abfa8d20c0329d2a0e5186f36fea0630b">getOutput</a> () const</td></tr>
-<tr class="memdesc:abfa8d20c0329d2a0e5186f36fea0630b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the output image of the pass. If multi-sampling was used, the resolve images is returned, otherwise the first color attachment is assumed to be the output.  <br /></td></tr>
+<tr class="memdesc:abfa8d20c0329d2a0e5186f36fea0630b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the output image of the pass. If multi-sampling was used, the resolve image is returned, otherwise the first color attachment is assumed to be the output.  <br /></td></tr>
 <tr class="memitem:ae40a8f2842435d5f2c40970bdda57e99" id="r_ae40a8f2842435d5f2c40970bdda57e99"><td class="memItemLeft" align="right" valign="top">MANDRILL_API VkExtent2D&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae40a8f2842435d5f2c40970bdda57e99">getExtent</a> () const</td></tr>
 <tr class="memdesc:ae40a8f2842435d5f2c40970bdda57e99"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the extent of the pass.  <br /></td></tr>
 <tr class="memitem:ad9d8a565d026e7fbeec4de874a5bf547" id="r_ad9d8a565d026e7fbeec4de874a5bf547"><td class="memItemLeft" align="right" valign="top">MANDRILL_API VkSampleCountFlagBits&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad9d8a565d026e7fbeec4de874a5bf547">getSampleCount</a> () const</td></tr>
@@ -270,7 +270,7 @@ MANDRILL_API&#160;</td><td class="memItemRight" valign="bottom"><b>~Pass</b> ()<
       </table>
 </div><div class="memdoc">
 
-<p>Create a pass with implicit attachments, given a certain extent and format. The list of formats will create mathcing color attachments. </p>
+<p>Create a pass with implicit attachments, given a certain extent and format. The list of formats will create matching color attachments. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">pDevice</td><td><a class="el" href="classMandrill_1_1Device.html" title="Device class abstracting the physical and logical Vulkan device, as well as handling extensions and f...">Device</a> to use</td></tr>
@@ -344,7 +344,7 @@ MANDRILL_API&#160;</td><td class="memItemRight" valign="bottom"><b>~Pass</b> ()<
       </table>
 </div><div class="memdoc">
 
-<p>Begin a pass with same clearing of the color attachments. </p>
+<p>Begin a pass with the same clear value for all color attachments. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">cmd</td><td>Command buffer</td></tr>
@@ -570,7 +570,7 @@ MANDRILL_API&#160;</td><td class="memItemRight" valign="bottom"><b>~Pass</b> ()<
 </table>
 </div><div class="memdoc">
 
-<p>Get the output image of the pass. If multi-sampling was used, the resolve images is returned, otherwise the first color attachment is assumed to be the output. </p>
+<p>Get the output image of the pass. If multi-sampling was used, the resolve image is returned, otherwise the first color attachment is assumed to be the output. </p>
 <dl class="section return"><dt>Returns</dt><dd><a class="el" href="classMandrill_1_1Pass.html" title="Pass class that abstracts the use of dynamic rendering (no render passes) in Vulkan....">Pass</a> output image</dd></dl>
 
 </div>

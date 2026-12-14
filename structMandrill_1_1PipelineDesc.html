@@ -30,7 +30,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="icon.png"/></td>
   <td id="projectalign">
-   <div id="projectname">Mandrill<span id="projectnumber">&#160;1.0.0-30-gd811bb3</span>
+   <div id="projectname">Mandrill<span id="projectnumber">&#160;1.0.0-32-g6ce2663</span>
    </div>
   </td>
  </tr>
@@ -96,7 +96,7 @@ $(function(){initNavTree('structMandrill_1_1PipelineDesc.html','','structMandril
 </div><!--header-->
 <div class="contents">
 
-<p>Configuration structure for creating a pipeline. This stucture will default to common settings if not specified.  
+<p>Configuration structure for creating a pipeline. This structure will default to common settings if not specified.  
  <a href="#details">More...</a></p>
 
 <p><code>#include &lt;<a class="el" href="Pipeline_8h_source.html">Pipeline.h</a>&gt;</code></p>
@@ -140,7 +140,7 @@ float&#160;</td><td class="memItemRight" valign="bottom"><b>depthBiasClamp</b> =
 <tr class="memdesc:a09ba090f878380cd7e5be3f28ae91ce6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Depth bias clamp. Defaults to 0.0f. <br /></td></tr>
 <tr class="memitem:ac5426dfe2fda508a5354597af62a64b7" id="r_ac5426dfe2fda508a5354597af62a64b7"><td class="memItemLeft" align="right" valign="top"><a id="ac5426dfe2fda508a5354597af62a64b7" name="ac5426dfe2fda508a5354597af62a64b7"></a>
 float&#160;</td><td class="memItemRight" valign="bottom"><b>depthBiasSlopeFactor</b> = 1.0f</td></tr>
-<tr class="memdesc:ac5426dfe2fda508a5354597af62a64b7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Depth biase slope factor. Defaults to 1.0f. <br /></td></tr>
+<tr class="memdesc:ac5426dfe2fda508a5354597af62a64b7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Depth bias slope factor. Defaults to 1.0f. <br /></td></tr>
 <tr class="memitem:acd5088300737902b90c0f5571da1db43" id="r_acd5088300737902b90c0f5571da1db43"><td class="memItemLeft" align="right" valign="top"><a id="acd5088300737902b90c0f5571da1db43" name="acd5088300737902b90c0f5571da1db43"></a>
 VkBool32&#160;</td><td class="memItemRight" valign="bottom"><b>sampleShadingEnable</b> = VK_FALSE</td></tr>
 <tr class="memdesc:acd5088300737902b90c0f5571da1db43"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sample shading enable. Defaults to disabled. <br /></td></tr>
@@ -187,10 +187,10 @@ VkLogicOp&#160;</td><td class="memItemRight" valign="bottom"><b>logicOp</b> = VK
 <tr class="memdesc:ac9e4f33ff13ce24fd4721c066029887d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Logic operation. Defaults to COPY. <br /></td></tr>
 <tr class="memitem:a959acf9fca2196ff16249dd682640f54" id="r_a959acf9fca2196ff16249dd682640f54"><td class="memItemLeft" align="right" valign="top"><a id="a959acf9fca2196ff16249dd682640f54" name="a959acf9fca2196ff16249dd682640f54"></a>
 std::vector&lt; VkDynamicState &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>dynamicStates</b></td></tr>
-<tr class="memdesc:a959acf9fca2196ff16249dd682640f54"><td class="mdescLeft">&#160;</td><td class="mdescRight">Dynamic states in addition to the ones every pipeline has (cull mode, front face, viewport, scissor and line width). For example VK_DYNAMIC_STATE_FRAGMENT_SHADING_RATE_KHR, which is then set per draw with vkCmdSetFragmentShadingRateKHR. The device must have been created with the extension and feature a state belongs to. Defaults to none. <br /></td></tr>
+<tr class="memdesc:a959acf9fca2196ff16249dd682640f54"><td class="mdescLeft">&#160;</td><td class="mdescRight">Dynamic states in addition to the ones every pipeline has (cull mode, front face, viewport, scissor and line width). The device must support them. Defaults to none. <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Configuration structure for creating a pipeline. This stucture will default to common settings if not specified. </p>
+<div class="textblock"><p>Configuration structure for creating a pipeline. This structure will default to common settings if not specified. </p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a495cbdb45d00b8adcfd65549262d7c3f" name="a495cbdb45d00b8adcfd65549262d7c3f"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a495cbdb45d00b8adcfd65549262d7c3f">&#9670;&#160;</a></span>PipelineDesc()</h2>

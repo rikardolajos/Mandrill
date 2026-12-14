@@ -30,7 +30,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="icon.png"/></td>
   <td id="projectalign">
-   <div id="projectname">Mandrill<span id="projectnumber">&#160;1.0.0-30-gd811bb3</span>
+   <div id="projectname">Mandrill<span id="projectnumber">&#160;1.0.0-32-g6ce2663</span>
    </div>
   </td>
  </tr>
@@ -104,14 +104,14 @@ $(function(){initNavTree('classMandrill_1_1MLP.html','','classMandrill_1_1MLP-me
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a7fba12f6897af04a3fcfda05e86b79c9" id="r_a7fba12f6897af04a3fcfda05e86b79c9"><td class="memItemLeft" align="right" valign="top">MANDRILL_API&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7fba12f6897af04a3fcfda05e86b79c9">MLP</a> (ptr&lt; <a class="el" href="classMandrill_1_1Device.html">Device</a> &gt; pDevice, const std::filesystem::path &amp;path)</td></tr>
-<tr class="memdesc:a7fba12f6897af04a3fcfda05e86b79c9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Load a network from file. <a class="el" href="namespaceMandrill_1_1Check.html" title="Namespace with error checking functions for Mandrill.">Check</a> <a class="el" href="#af213402c44b45ef3d02d87baca5c9859" title="Check whether a network was loaded.">isValid()</a> before using it, a network that failed to load leaves the object empty rather than throwing.  <br /></td></tr>
+<tr class="memdesc:a7fba12f6897af04a3fcfda05e86b79c9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Load a network from file. Use <a class="el" href="#af213402c44b45ef3d02d87baca5c9859" title="Check whether a network was loaded.">isValid()</a> to check if it was loaded.  <br /></td></tr>
 <tr class="memitem:a56225921399a54b0741e3d0778cf3026" id="r_a56225921399a54b0741e3d0778cf3026"><td class="memItemLeft" align="right" valign="top"><a id="a56225921399a54b0741e3d0778cf3026" name="a56225921399a54b0741e3d0778cf3026"></a>
 MANDRILL_API&#160;</td><td class="memItemRight" valign="bottom"><b>~MLP</b> ()</td></tr>
 <tr class="memdesc:a56225921399a54b0741e3d0778cf3026"><td class="mdescLeft">&#160;</td><td class="mdescRight">Destructor for <a class="el" href="classMandrill_1_1MLP.html" title="A multi-layer perceptron that is evaluated in a shader with cooperative vector instructions (VK_NV_co...">MLP</a>. <br /></td></tr>
 <tr class="memitem:ac8992535165a08c02796df7279d96714" id="r_ac8992535165a08c02796df7279d96714"><td class="memItemLeft" align="right" valign="top">MANDRILL_API void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac8992535165a08c02796df7279d96714">attachTo</a> (ptr&lt; <a class="el" href="classMandrill_1_1Shader.html">Shader</a> &gt; pShader, const std::string &amp;name=&quot;locMlp&quot;)</td></tr>
-<tr class="memdesc:ac8992535165a08c02796df7279d96714"><td class="mdescLeft">&#160;</td><td class="mdescRight">Attach the network to the shader that runs the inference. Which set and binding it ends up in is taken from the shader, so only the name has to match.  <br /></td></tr>
+<tr class="memdesc:ac8992535165a08c02796df7279d96714"><td class="mdescLeft">&#160;</td><td class="mdescRight">Attach the network to the shader that runs the inference.  <br /></td></tr>
 <tr class="memitem:a2a09483e1507c12b335db9fd13055a65" id="r_a2a09483e1507c12b335db9fd13055a65"><td class="memItemLeft" align="right" valign="top">MANDRILL_API void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2a09483e1507c12b335db9fd13055a65">bind</a> (VkCommandBuffer cmd, VkPipelineBindPoint bindPoint)</td></tr>
-<tr class="memdesc:a2a09483e1507c12b335db9fd13055a65"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bind the set the network lives in. Call after <a class="el" href="#ac8992535165a08c02796df7279d96714" title="Attach the network to the shader that runs the inference. Which set and binding it ends up in is take...">attachTo()</a>. Applications that bind every set at once with <a class="el" href="classMandrill_1_1Shader.html#ac15c098db6d9dfe90d9bcadb70bf1659" title="Bind every descriptor set that has resources attached to it, using the current frame&#39;s copy of any pe...">Shader::bindResources()</a> do not need this.  <br /></td></tr>
+<tr class="memdesc:a2a09483e1507c12b335db9fd13055a65"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bind the descriptor set of the network. Call after <a class="el" href="#ac8992535165a08c02796df7279d96714" title="Attach the network to the shader that runs the inference.">attachTo()</a>. Not needed if all sets are bound with <a class="el" href="classMandrill_1_1Shader.html#ac15c098db6d9dfe90d9bcadb70bf1659" title="Bind every descriptor set that has resources attached to it, using the current frame&#39;s copy of any pe...">Shader::bindResources()</a>.  <br /></td></tr>
 <tr class="memitem:af213402c44b45ef3d02d87baca5c9859" id="r_af213402c44b45ef3d02d87baca5c9859"><td class="memItemLeft" align="right" valign="top">MANDRILL_API bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af213402c44b45ef3d02d87baca5c9859">isValid</a> () const</td></tr>
 <tr class="memdesc:af213402c44b45ef3d02d87baca5c9859"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="namespaceMandrill_1_1Check.html" title="Namespace with error checking functions for Mandrill.">Check</a> whether a network was loaded.  <br /></td></tr>
 <tr class="memitem:a9f00eecfd46aa3db658652ad525b41c7" id="r_a9f00eecfd46aa3db658652ad525b41c7"><td class="memItemLeft" align="right" valign="top">MANDRILL_API std::filesystem::path&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9f00eecfd46aa3db658652ad525b41c7">getPath</a> () const</td></tr>
@@ -123,11 +123,11 @@ MANDRILL_API&#160;</td><td class="memItemRight" valign="bottom"><b>~MLP</b> ()</
 <tr class="memitem:a878fced9e8c4a83c8a880d73b940f996" id="r_a878fced9e8c4a83c8a880d73b940f996"><td class="memItemLeft" align="right" valign="top">MANDRILL_API uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a878fced9e8c4a83c8a880d73b940f996">getLayerCount</a> () const</td></tr>
 <tr class="memdesc:a878fced9e8c4a83c8a880d73b940f996"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get how many layers the network has, counting the input and the output layer.  <br /></td></tr>
 <tr class="memitem:ac99b7397e4d03a6a682d4e943da858f4" id="r_ac99b7397e4d03a6a682d4e943da858f4"><td class="memItemLeft" align="right" valign="top">MANDRILL_API uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac99b7397e4d03a6a682d4e943da858f4">getHiddenWidth</a> () const</td></tr>
-<tr class="memdesc:ac99b7397e4d03a6a682d4e943da858f4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get how many neurons the first layer produces. For the plain stack that the shader's mlpForward() runs, where every hidden layer is the same width, this is the width of all of them, which is what lets the shader run them in a loop. A network shaped differently loads with a warning and this is only its first layer's output width.  <br /></td></tr>
+<tr class="memdesc:ac99b7397e4d03a6a682d4e943da858f4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the output width of the first layer. mlpForward() in MLP.glsl requires all hidden layers to have this width.  <br /></td></tr>
 <tr class="memitem:a081031f4ee2fef66d7a7a582e29c075d" id="r_a081031f4ee2fef66d7a7a582e29c075d"><td class="memItemLeft" align="right" valign="top">MANDRILL_API const VkSpecializationInfo *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a081031f4ee2fef66d7a7a582e29c075d">getSpecializationInfo</a> () const</td></tr>
-<tr class="memdesc:a081031f4ee2fef66d7a7a582e29c075d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the specialization constants that describe the network to the shader, as constant IDs 0 to 3. They are, in order, input count, output count, layer count and hidden width, which is what app/NeuralNetwork/MLP.glsl declares.  <br /></td></tr>
+<tr class="memdesc:a081031f4ee2fef66d7a7a582e29c075d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the specialization constants that describe the network, as constant IDs 0 to 3: input count, output count, layer count and hidden width. Use <a class="el" href="#adfbe2de7a7edfa83493b09a5309b1c0b" title="Append the constants that describe the network to a list of specialization constants,...">appendSpecializationConstants()</a> instead if the shader has constants of its own.  <br /></td></tr>
 <tr class="memitem:adfbe2de7a7edfa83493b09a5309b1c0b" id="r_adfbe2de7a7edfa83493b09a5309b1c0b"><td class="memItemLeft" align="right" valign="top">MANDRILL_API void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adfbe2de7a7edfa83493b09a5309b1c0b">appendSpecializationConstants</a> (std::vector&lt; VkSpecializationMapEntry &gt; &amp;mapEntries, std::vector&lt; uint32_t &gt; &amp;values, uint32_t firstConstantId) const</td></tr>
-<tr class="memdesc:adfbe2de7a7edfa83493b09a5309b1c0b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Add the constants that describe the network to a set of specialization constants that is being built up, so that an application with constants of its own can put all of them in the one VkSpecializationInfo a shader takes.  <br /></td></tr>
+<tr class="memdesc:adfbe2de7a7edfa83493b09a5309b1c0b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Append the constants that describe the network to a list of specialization constants, for shaders that have constants of their own.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
 Static Public Attributes</h2></td></tr>
@@ -136,13 +136,13 @@ static constexpr uint32_t&#160;</td><td class="memItemRight" valign="bottom"><b>
 <tr class="memdesc:a2ee73e381d4dfe3d4c457677a9c38f77"><td class="mdescLeft">&#160;</td><td class="mdescRight">Version of the file format that this class reads. <br /></td></tr>
 <tr class="memitem:afcc66db296017bc869223025a6daadac" id="r_afcc66db296017bc869223025a6daadac"><td class="memItemLeft" align="right" valign="top"><a id="afcc66db296017bc869223025a6daadac" name="afcc66db296017bc869223025a6daadac"></a>
 static constexpr uint32_t&#160;</td><td class="memItemRight" valign="bottom"><b>kSpecializationConstantCount</b> = 4</td></tr>
-<tr class="memdesc:afcc66db296017bc869223025a6daadac"><td class="mdescLeft">&#160;</td><td class="mdescRight">How many specialization constants the network is described to the shader through. <br /></td></tr>
+<tr class="memdesc:afcc66db296017bc869223025a6daadac"><td class="mdescLeft">&#160;</td><td class="mdescRight">Number of specialization constants describing the network. <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>A multi-layer perceptron that is evaluated in a shader with cooperative vector instructions (VK_NV_cooperative_vector). </p>
-<p>The class only deals with the network itself: it reads the weights and biases from a file, converts them to the half-precision inferencing-optimal layout the hardware wants, and puts them in device buffers. What the inputs and the outputs of the network mean, and whether the inputs are encoded in some way before they reach it, is entirely up to the shader that runs the inference. See app/NeuralNetwork for an example, along with the GLSL side of this class in app/NeuralNetwork/MLP.glsl.</p>
-<p>The network is described to the shader through specialization constants, so the shader can be written once and compiled for whichever network was loaded. <a class="el" href="classMandrill_1_1Pass.html" title="Pass class that abstracts the use of dynamic rendering (no render passes) in Vulkan....">Pass</a> <a class="el" href="#a081031f4ee2fef66d7a7a582e29c075d" title="Get the specialization constants that describe the network to the shader, as constant IDs 0 to 3....">getSpecializationInfo()</a> when creating the shader.</p>
-<p>The file format is a flat binary that app/NeuralNetwork/train.py writes:</p>
+<p>The weights and biases are read from file, converted to the half-precision inferencing-optimal layout and uploaded to device buffers. The shader decides what the inputs and outputs mean. See app/NeuralNetwork for an example, and app/NeuralNetwork/MLP.glsl for the shader side.</p>
+<p>The shape of the network is passed to the shader as specialization constants, see <a class="el" href="#a081031f4ee2fef66d7a7a582e29c075d" title="Get the specialization constants that describe the network, as constant IDs 0 to 3: input count,...">getSpecializationInfo()</a>.</p>
+<p>The file format is a flat binary written by app/NeuralNetwork/train.py:</p>
 <p><code>
 uint32                    version, kFileVersion
 uint32                    layerCount
@@ -153,7 +153,7 @@ for each layer:
     uint32                biasCount, equal to outputs
     float[biasCount]      biases
 </code></p>
-<p>This is the order PyTorch enumerates the parameters of a Sequential of Linear layers in, so writing it out is a matter of dumping named_parameters() as they come. </p>
+<p>This is the order of named_parameters() for a PyTorch Sequential of Linear layers. </p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a7fba12f6897af04a3fcfda05e86b79c9" name="a7fba12f6897af04a3fcfda05e86b79c9"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a7fba12f6897af04a3fcfda05e86b79c9">&#9670;&#160;</a></span>MLP()</h2>
@@ -174,7 +174,7 @@ for each layer:
       </table>
 </div><div class="memdoc">
 
-<p>Load a network from file. <a class="el" href="namespaceMandrill_1_1Check.html" title="Namespace with error checking functions for Mandrill.">Check</a> <a class="el" href="#af213402c44b45ef3d02d87baca5c9859" title="Check whether a network was loaded.">isValid()</a> before using it, a network that failed to load leaves the object empty rather than throwing. </p>
+<p>Load a network from file. Use <a class="el" href="#af213402c44b45ef3d02d87baca5c9859" title="Check whether a network was loaded.">isValid()</a> to check if it was loaded. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">pDevice</td><td><a class="el" href="classMandrill_1_1Device.html" title="Device class abstracting the physical and logical Vulkan device, as well as handling extensions and f...">Device</a> to use</td></tr>
@@ -210,9 +210,8 @@ for each layer:
       </table>
 </div><div class="memdoc">
 
-<p>Add the constants that describe the network to a set of specialization constants that is being built up, so that an application with constants of its own can put all of them in the one VkSpecializationInfo a shader takes. </p>
-<p>The network takes kSpecializationConstantCount consecutive IDs starting at firstConstantId. The shader has to declare them at the same IDs, which is what MLP_FIRST_CONSTANT_ID in MLP.glsl is for: define it to the same value before including that file.</p>
-<p>Every specialization constant is one 32-bit word, so an application's own constants go in the same vector, bit cast if they are floats.</p>
+<p>Append the constants that describe the network to a list of specialization constants, for shaders that have constants of their own. </p>
+<p>The network uses kSpecializationConstantCount consecutive IDs starting at firstConstantId. Define MLP_FIRST_CONSTANT_ID to the same value before including MLP.glsl.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">mapEntries</td><td>Map entries to append to, to be pointed at by pMapEntries</td></tr>
@@ -243,7 +242,7 @@ for each layer:
       </table>
 </div><div class="memdoc">
 
-<p>Attach the network to the shader that runs the inference. Which set and binding it ends up in is taken from the shader, so only the name has to match. </p>
+<p>Attach the network to the shader that runs the inference. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">pShader</td><td><a class="el" href="classMandrill_1_1Shader.html" title="Shader class that abstracts the handling of Vulkan shaders. This class manages shader modules and hot...">Shader</a> to attach to</td></tr>
@@ -273,7 +272,7 @@ for each layer:
       </table>
 </div><div class="memdoc">
 
-<p>Bind the set the network lives in. Call after <a class="el" href="#ac8992535165a08c02796df7279d96714" title="Attach the network to the shader that runs the inference. Which set and binding it ends up in is take...">attachTo()</a>. Applications that bind every set at once with <a class="el" href="classMandrill_1_1Shader.html#ac15c098db6d9dfe90d9bcadb70bf1659" title="Bind every descriptor set that has resources attached to it, using the current frame&#39;s copy of any pe...">Shader::bindResources()</a> do not need this. </p>
+<p>Bind the descriptor set of the network. Call after <a class="el" href="#ac8992535165a08c02796df7279d96714" title="Attach the network to the shader that runs the inference.">attachTo()</a>. Not needed if all sets are bound with <a class="el" href="classMandrill_1_1Shader.html#ac15c098db6d9dfe90d9bcadb70bf1659" title="Bind every descriptor set that has resources attached to it, using the current frame&#39;s copy of any pe...">Shader::bindResources()</a>. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">cmd</td><td>Command buffer to use</td></tr>
@@ -307,7 +306,7 @@ for each layer:
 </table>
 </div><div class="memdoc">
 
-<p>Get how many neurons the first layer produces. For the plain stack that the shader's mlpForward() runs, where every hidden layer is the same width, this is the width of all of them, which is what lets the shader run them in a loop. A network shaped differently loads with a warning and this is only its first layer's output width. </p>
+<p>Get the output width of the first layer. mlpForward() in MLP.glsl requires all hidden layers to have this width. </p>
 <dl class="section return"><dt>Returns</dt><dd>Width of a hidden layer</dd></dl>
 
 </div>
@@ -447,8 +446,7 @@ for each layer:
 </table>
 </div><div class="memdoc">
 
-<p>Get the specialization constants that describe the network to the shader, as constant IDs 0 to 3. They are, in order, input count, output count, layer count and hidden width, which is what app/NeuralNetwork/MLP.glsl declares. </p>
-<p>This covers a shader whose only specialization constants are the ones describing the network. A shader that has constants of its own needs all of them in the one VkSpecializationInfo it is created with, so build that with <a class="el" href="#adfbe2de7a7edfa83493b09a5309b1c0b" title="Add the constants that describe the network to a set of specialization constants that is being built ...">appendSpecializationConstants()</a> instead.</p>
+<p>Get the specialization constants that describe the network, as constant IDs 0 to 3: input count, output count, layer count and hidden width. Use <a class="el" href="#adfbe2de7a7edfa83493b09a5309b1c0b" title="Append the constants that describe the network to a list of specialization constants,...">appendSpecializationConstants()</a> instead if the shader has constants of its own. </p>
 <p>The returned pointer stays valid for the lifetime of the <a class="el" href="classMandrill_1_1MLP.html" title="A multi-layer perceptron that is evaluated in a shader with cooperative vector instructions (VK_NV_co...">MLP</a>.</p>
 <dl class="section return"><dt>Returns</dt><dd>Specialization info to pass to ShaderDesc, or nullptr if no network was loaded</dd></dl>
 

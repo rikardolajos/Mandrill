@@ -30,7 +30,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="icon.png"/></td>
   <td id="projectalign">
-   <div id="projectname">Mandrill<span id="projectnumber">&#160;1.0.0-30-gd811bb3</span>
+   <div id="projectname">Mandrill<span id="projectnumber">&#160;1.0.0-32-g6ce2663</span>
    </div>
   </td>
  </tr>
@@ -104,7 +104,7 @@ $(function(){initNavTree('classMandrill_1_1Device.html','','classMandrill_1_1Dev
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:afdd3d9e8957f1f36297babd726e679ba" id="r_afdd3d9e8957f1f36297babd726e679ba"><td class="memItemLeft" align="right" valign="top">MANDRILL_API&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afdd3d9e8957f1f36297babd726e679ba">Device</a> (GLFWwindow *pWindow, const std::vector&lt; const char * &gt; &amp;extensions=std::vector&lt; const char * &gt;(), VkPhysicalDeviceFeatures2 *pFeatures=nullptr, uint32_t physicalDeviceIndex=std::numeric_limits&lt; uint32_t &gt;::max(), uint32_t framesInFlightCount=2)</td></tr>
-<tr class="memdesc:afdd3d9e8957f1f36297babd726e679ba"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classMandrill_1_1Device.html" title="Device class abstracting the physical and logical Vulkan device, as well as handling extensions and f...">Device</a> that abstracts the physical and logical device, and their features and properties.  <br /></td></tr>
+<tr class="memdesc:afdd3d9e8957f1f36297babd726e679ba"><td class="mdescLeft">&#160;</td><td class="mdescRight">Create a new device.  <br /></td></tr>
 <tr class="memitem:a9dabc419c8d8df3a686c33ce042bc99a" id="r_a9dabc419c8d8df3a686c33ce042bc99a"><td class="memItemLeft" align="right" valign="top"><a id="a9dabc419c8d8df3a686c33ce042bc99a" name="a9dabc419c8d8df3a686c33ce042bc99a"></a>
 MANDRILL_API&#160;</td><td class="memItemRight" valign="bottom"><b>~Device</b> ()</td></tr>
 <tr class="memdesc:a9dabc419c8d8df3a686c33ce042bc99a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Destructor for device. <br /></td></tr>
@@ -119,7 +119,7 @@ MANDRILL_API&#160;</td><td class="memItemRight" valign="bottom"><b>~Device</b> (
 <tr class="memitem:a9eeb85d2d99854da4c5c080ee2c4834f" id="r_a9eeb85d2d99854da4c5c080ee2c4834f"><td class="memItemLeft" align="right" valign="top">MANDRILL_API GLFWwindow *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9eeb85d2d99854da4c5c080ee2c4834f">getWindow</a> () const</td></tr>
 <tr class="memdesc:a9eeb85d2d99854da4c5c080ee2c4834f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the window that the device is bound to.  <br /></td></tr>
 <tr class="memitem:a35c8732b904afdb7b1349d91508603af" id="r_a35c8732b904afdb7b1349d91508603af"><td class="memItemLeft" align="right" valign="top">MANDRILL_API bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a35c8732b904afdb7b1349d91508603af">isHeadless</a> () const</td></tr>
-<tr class="memdesc:a35c8732b904afdb7b1349d91508603af"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="namespaceMandrill_1_1Check.html" title="Namespace with error checking functions for Mandrill.">Check</a> if the device was created without a window. A headless device has no surface and no swapchain, so an application has to drive it with a loop of its own and read the rendered images back itself.  <br /></td></tr>
+<tr class="memdesc:a35c8732b904afdb7b1349d91508603af"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="namespaceMandrill_1_1Check.html" title="Namespace with error checking functions for Mandrill.">Check</a> if the device was created without a window. A headless device has no surface and no swapchain.  <br /></td></tr>
 <tr class="memitem:ad2f825009e45e3432532aa9671944ff7" id="r_ad2f825009e45e3432532aa9671944ff7"><td class="memItemLeft" align="right" valign="top">MANDRILL_API VkSurfaceKHR&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad2f825009e45e3432532aa9671944ff7">getSurface</a> () const</td></tr>
 <tr class="memdesc:ad2f825009e45e3432532aa9671944ff7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the presentation surface of the application.  <br /></td></tr>
 <tr class="memitem:aa29da1889ceb8a261d9e265f3bf1cdd2" id="r_aa29da1889ceb8a261d9e265f3bf1cdd2"><td class="memItemLeft" align="right" valign="top">MANDRILL_API VkCommandPool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa29da1889ceb8a261d9e265f3bf1cdd2">getCommandPool</a> () const</td></tr>
@@ -131,15 +131,15 @@ MANDRILL_API&#160;</td><td class="memItemRight" valign="bottom"><b>~Device</b> (
 <tr class="memitem:a5a406dd9143cf34f67001964573cc6fd" id="r_a5a406dd9143cf34f67001964573cc6fd"><td class="memItemLeft" align="right" valign="top">MANDRILL_API bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5a406dd9143cf34f67001964573cc6fd">supportsRayTracing</a> () const</td></tr>
 <tr class="memdesc:a5a406dd9143cf34f67001964573cc6fd"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="namespaceMandrill_1_1Check.html" title="Namespace with error checking functions for Mandrill.">Check</a> if the given context supports ray tracing.  <br /></td></tr>
 <tr class="memitem:a343ac488bcc2d3f6f94b3447f39c1e49" id="r_a343ac488bcc2d3f6f94b3447f39c1e49"><td class="memItemLeft" align="right" valign="top">MANDRILL_API bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a343ac488bcc2d3f6f94b3447f39c1e49">getVsync</a> () const</td></tr>
-<tr class="memdesc:a343ac488bcc2d3f6f94b3447f39c1e49"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the current verical sync mode.  <br /></td></tr>
+<tr class="memdesc:a343ac488bcc2d3f6f94b3447f39c1e49"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the current vertical sync mode.  <br /></td></tr>
 <tr class="memitem:a0ccdd441444ce4c29dbbcb7d15dba646" id="r_a0ccdd441444ce4c29dbbcb7d15dba646"><td class="memItemLeft" align="right" valign="top">MANDRILL_API void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0ccdd441444ce4c29dbbcb7d15dba646">setVsync</a> (bool vsync)</td></tr>
 <tr class="memdesc:a0ccdd441444ce4c29dbbcb7d15dba646"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set a vertical sync mode.  <br /></td></tr>
 <tr class="memitem:aa743b78e6e0b84827c7951bc2c8f261a" id="r_aa743b78e6e0b84827c7951bc2c8f261a"><td class="memItemLeft" align="right" valign="top">MANDRILL_API uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa743b78e6e0b84827c7951bc2c8f261a">getFramesInFlightCount</a> () const</td></tr>
-<tr class="memdesc:aa743b78e6e0b84827c7951bc2c8f261a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get how many frames the application pipelines. Every resource that the host rewrites while the device may still be reading the previous value needs this many copies, which the framework takes care of on its own.  <br /></td></tr>
+<tr class="memdesc:aa743b78e6e0b84827c7951bc2c8f261a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the number of frames in flight.  <br /></td></tr>
 <tr class="memitem:a56bf146482e7a28e0f4173c23c716272" id="r_a56bf146482e7a28e0f4173c23c716272"><td class="memItemLeft" align="right" valign="top">MANDRILL_API uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a56bf146482e7a28e0f4173c23c716272">getFrameInFlightIndex</a> () const</td></tr>
-<tr class="memdesc:a56bf146482e7a28e0f4173c23c716272"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the frame in flight the device is currently on. The swapchain advances this when a frame is presented, so it is the same for the whole of an application's update and render pair.  <br /></td></tr>
+<tr class="memdesc:a56bf146482e7a28e0f4173c23c716272"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the index of the current frame in flight. The swapchain advances it when a frame is presented.  <br /></td></tr>
 <tr class="memitem:afd35a68b47552a468c2cc39c55b0835e" id="r_afd35a68b47552a468c2cc39c55b0835e"><td class="memItemLeft" align="right" valign="top">MANDRILL_API uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afd35a68b47552a468c2cc39c55b0835e">resolveFrameInFlightIndex</a> (uint32_t frameInFlightIndex) const</td></tr>
-<tr class="memdesc:afd35a68b47552a468c2cc39c55b0835e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Turn a frame in flight index that may be kCurrentFrameInFlight into a concrete one. Used by the parts of the framework that let the caller leave the frame out.  <br /></td></tr>
+<tr class="memdesc:afd35a68b47552a468c2cc39c55b0835e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Resolve kCurrentFrameInFlight to the index of the current frame in flight.  <br /></td></tr>
 <tr class="memitem:a4ddddd83776fdce2fa38b217afc60636" id="r_a4ddddd83776fdce2fa38b217afc60636"><td class="memItemLeft" align="right" valign="top">MANDRILL_API VkSampleCountFlagBits&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4ddddd83776fdce2fa38b217afc60636">getSampleCount</a> () const</td></tr>
 <tr class="memdesc:a4ddddd83776fdce2fa38b217afc60636"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the multisample anti-aliasing sample count.  <br /></td></tr>
 <tr class="memitem:a42cc76f0d4596e77bc9668aa7c230744" id="r_a42cc76f0d4596e77bc9668aa7c230744"><td class="memItemLeft" align="right" valign="top">MANDRILL_API ptr&lt; <a class="el" href="classMandrill_1_1AccelerationStructure.html">AccelerationStructure</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a42cc76f0d4596e77bc9668aa7c230744">createAccelerationStructure</a> (std::weak_ptr&lt; <a class="el" href="classMandrill_1_1Scene.html">Scene</a> &gt; wpScene, VkBuildAccelerationStructureFlagsKHR flags)</td></tr>
@@ -153,7 +153,7 @@ MANDRILL_API&#160;</td><td class="memItemRight" valign="bottom"><b>~Device</b> (
 <tr class="memitem:ae1ddae8261a3a87f6145c2ec4a60fe45" id="r_ae1ddae8261a3a87f6145c2ec4a60fe45"><td class="memItemLeft" align="right" valign="top">MANDRILL_API ptr&lt; <a class="el" href="classMandrill_1_1DynamicBuffer.html">DynamicBuffer</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae1ddae8261a3a87f6145c2ec4a60fe45">createDynamicBuffer</a> (VkDeviceSize elementSize, uint32_t elementCount, VkBufferUsageFlags usage=VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT)</td></tr>
 <tr class="memdesc:ae1ddae8261a3a87f6145c2ec4a60fe45"><td class="mdescLeft">&#160;</td><td class="mdescRight">Create a new dynamic buffer, holding several aligned copies of the same data.  <br /></td></tr>
 <tr class="memitem:ad2d5070cc8c54c6e419060dae9b2533c" id="r_ad2d5070cc8c54c6e419060dae9b2533c"><td class="memItemLeft" align="right" valign="top">MANDRILL_API ptr&lt; <a class="el" href="classMandrill_1_1DynamicBuffer.html">DynamicBuffer</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad2d5070cc8c54c6e419060dae9b2533c">createPerFrameBuffer</a> (VkDeviceSize elementSize, VkBufferUsageFlags usage=VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT)</td></tr>
-<tr class="memdesc:ad2d5070cc8c54c6e419060dae9b2533c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Create a new dynamic buffer holding exactly one copy per frame in flight. Use this for anything that is rewritten every frame, such as a model matrix that changes with time.  <br /></td></tr>
+<tr class="memdesc:ad2d5070cc8c54c6e419060dae9b2533c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Create a new dynamic buffer holding one copy per frame in flight. Use this for data that is updated every frame.  <br /></td></tr>
 <tr class="memitem:a44f2e58304516061696846e5d1f032ff" id="r_a44f2e58304516061696846e5d1f032ff"><td class="memItemLeft" align="right" valign="top">MANDRILL_API ptr&lt; <a class="el" href="classMandrill_1_1Image.html">Image</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a44f2e58304516061696846e5d1f032ff">createImage</a> (uint32_t width, uint32_t height, uint32_t depth, uint32_t mipLevels, VkSampleCountFlagBits samples, VkFormat format, VkImageTiling tiling, VkImageUsageFlags usage, VkMemoryPropertyFlags properties)</td></tr>
 <tr class="memdesc:a44f2e58304516061696846e5d1f032ff"><td class="mdescLeft">&#160;</td><td class="mdescRight">Create a new <a class="el" href="classMandrill_1_1Image.html" title="Image class for managing Vulkan images. This class handles the creation and destruction of images,...">Image</a> and allocate memory for it.  <br /></td></tr>
 <tr class="memitem:a2b370bbfad75811b51588da347bb8342" id="r_a2b370bbfad75811b51588da347bb8342"><td class="memItemLeft" align="right" valign="top">MANDRILL_API ptr&lt; <a class="el" href="classMandrill_1_1Image.html">Image</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2b370bbfad75811b51588da347bb8342">createImage</a> (uint32_t width, uint32_t height, uint32_t depth, uint32_t mipLevels, VkSampleCountFlagBits samples, VkFormat format, VkImageTiling tiling, VkImageUsageFlags usage, VkDeviceMemory memory, VkDeviceSize offset)</td></tr>
@@ -163,7 +163,7 @@ MANDRILL_API&#160;</td><td class="memItemRight" valign="bottom"><b>~Device</b> (
 <tr class="memitem:a71db23d2d4e114d95cee216a69b08195" id="r_a71db23d2d4e114d95cee216a69b08195"><td class="memItemLeft" align="right" valign="top">MANDRILL_API ptr&lt; <a class="el" href="classMandrill_1_1Pass.html">Pass</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a71db23d2d4e114d95cee216a69b08195">createPass</a> (VkExtent2D extent, VkFormat format, uint32_t colorAttachmentCount=1, bool depthAttachment=true, VkSampleCountFlagBits sampleCount=VK_SAMPLE_COUNT_1_BIT)</td></tr>
 <tr class="memdesc:a71db23d2d4e114d95cee216a69b08195"><td class="mdescLeft">&#160;</td><td class="mdescRight">Create a pass with implicit attachments, given a certain extent and format. Same format will be used for all color attachments.  <br /></td></tr>
 <tr class="memitem:a9b19d40bce2bccfda7bc6ee549ae5f60" id="r_a9b19d40bce2bccfda7bc6ee549ae5f60"><td class="memItemLeft" align="right" valign="top">MANDRILL_API ptr&lt; <a class="el" href="classMandrill_1_1Pass.html">Pass</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9b19d40bce2bccfda7bc6ee549ae5f60">createPass</a> (VkExtent2D extent, std::vector&lt; VkFormat &gt; formats, bool depthAttachment=true, VkSampleCountFlagBits sampleCount=VK_SAMPLE_COUNT_1_BIT)</td></tr>
-<tr class="memdesc:a9b19d40bce2bccfda7bc6ee549ae5f60"><td class="mdescLeft">&#160;</td><td class="mdescRight">Create a pass with implicit attachments, given a certain extent and format. The list of formats will create mathcing color attachments.  <br /></td></tr>
+<tr class="memdesc:a9b19d40bce2bccfda7bc6ee549ae5f60"><td class="mdescLeft">&#160;</td><td class="mdescRight">Create a pass with implicit attachments, given a certain extent and format. The list of formats will create matching color attachments.  <br /></td></tr>
 <tr class="memitem:a8f8e0c3e643ba9f83456fe0004f08a62" id="r_a8f8e0c3e643ba9f83456fe0004f08a62"><td class="memItemLeft" align="right" valign="top">MANDRILL_API ptr&lt; <a class="el" href="classMandrill_1_1Pipeline.html">Pipeline</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8f8e0c3e643ba9f83456fe0004f08a62">createPipeline</a> (ptr&lt; <a class="el" href="classMandrill_1_1Pass.html">Pass</a> &gt; pPass, ptr&lt; <a class="el" href="classMandrill_1_1Shader.html">Shader</a> &gt; pShader, const <a class="el" href="structMandrill_1_1PipelineDesc.html">PipelineDesc</a> &amp;desc)</td></tr>
 <tr class="memdesc:a8f8e0c3e643ba9f83456fe0004f08a62"><td class="mdescLeft">&#160;</td><td class="mdescRight">Create a new pipeline.  <br /></td></tr>
 <tr class="memitem:a7346c396df93327dbfe9f6487c11f5ae" id="r_a7346c396df93327dbfe9f6487c11f5ae"><td class="memItemLeft" align="right" valign="top">MANDRILL_API ptr&lt; <a class="el" href="classMandrill_1_1ComputePipeline.html">ComputePipeline</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7346c396df93327dbfe9f6487c11f5ae">createComputePipeline</a> (ptr&lt; <a class="el" href="classMandrill_1_1Shader.html">Shader</a> &gt; pShader, const <a class="el" href="structMandrill_1_1ComputePipelineDesc.html">ComputePipelineDesc</a> &amp;desc)</td></tr>
@@ -177,7 +177,7 @@ MANDRILL_API&#160;</td><td class="memItemRight" valign="bottom"><b>~Device</b> (
 <tr class="memitem:a42372a30f593de4d78fbac6927a4ec27" id="r_a42372a30f593de4d78fbac6927a4ec27"><td class="memItemLeft" align="right" valign="top">MANDRILL_API ptr&lt; <a class="el" href="classMandrill_1_1Shader.html">Shader</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a42372a30f593de4d78fbac6927a4ec27">createShader</a> (const std::vector&lt; ShaderDesc &gt; &amp;desc)</td></tr>
 <tr class="memdesc:a42372a30f593de4d78fbac6927a4ec27"><td class="mdescLeft">&#160;</td><td class="mdescRight">Create a new shader.  <br /></td></tr>
 <tr class="memitem:a6da2c9a413ca0d8f5bc736f64c2b97ac" id="r_a6da2c9a413ca0d8f5bc736f64c2b97ac"><td class="memItemLeft" align="right" valign="top">MANDRILL_API ptr&lt; Swapchain &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6da2c9a413ca0d8f5bc736f64c2b97ac">createSwapchain</a> ()</td></tr>
-<tr class="memdesc:a6da2c9a413ca0d8f5bc736f64c2b97ac"><td class="mdescLeft">&#160;</td><td class="mdescRight">Create a new swapchain. How many frames it keeps in flight is decided by the device. A headless device has nothing to present to, so it cannot create one.  <br /></td></tr>
+<tr class="memdesc:a6da2c9a413ca0d8f5bc736f64c2b97ac"><td class="mdescLeft">&#160;</td><td class="mdescRight">Create a new swapchain. Not available for a headless device.  <br /></td></tr>
 <tr class="memitem:a5bde5d20fd6e42b0fe49463dd11be333" id="r_a5bde5d20fd6e42b0fe49463dd11be333"><td class="memItemLeft" align="right" valign="top">MANDRILL_API ptr&lt; <a class="el" href="classMandrill_1_1Texture.html">Texture</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5bde5d20fd6e42b0fe49463dd11be333">createTextureFromFile</a> (TextureType type, VkFormat format, const std::filesystem::path &amp;path, bool mipmaps=false)</td></tr>
 <tr class="memdesc:a5bde5d20fd6e42b0fe49463dd11be333"><td class="mdescLeft">&#160;</td><td class="mdescRight">Create a new texture from a file.  <br /></td></tr>
 <tr class="memitem:a8b8998f1102e62cce22b2c69ad9c7865" id="r_a8b8998f1102e62cce22b2c69ad9c7865"><td class="memItemLeft" align="right" valign="top">MANDRILL_API ptr&lt; <a class="el" href="classMandrill_1_1Texture.html">Texture</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8b8998f1102e62cce22b2c69ad9c7865">createTextureFromBuffer</a> (TextureType type, VkFormat format, const void *pData, uint32_t width, uint32_t height, uint32_t depth, uint32_t bytesPerPixel, bool mipmaps=false)</td></tr>
@@ -227,14 +227,14 @@ class&#160;</td><td class="memItemRight" valign="bottom"><b>Swapchain</b></td></
       </table>
 </div><div class="memdoc">
 
-<p><a class="el" href="classMandrill_1_1Device.html" title="Device class abstracting the physical and logical Vulkan device, as well as handling extensions and f...">Device</a> that abstracts the physical and logical device, and their features and properties. </p>
+<p>Create a new device. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">pWindow</td><td>GLFW window to create render context for. <a class="el" href="classMandrill_1_1Pass.html" title="Pass class that abstracts the use of dynamic rendering (no render passes) in Vulkan....">Pass</a> nullptr to get a headless device, which has no surface and no swapchain, and renders into its own images instead of presenting</td></tr>
+    <tr><td class="paramname">pWindow</td><td>GLFW window to create render context for, or nullptr for a headless device</td></tr>
     <tr><td class="paramname">extensions</td><td>Extra device extensions to activate</td></tr>
     <tr><td class="paramname">pFeatures</td><td>Pointer to a pNext-chain of features to link with when creating device, can be nullptr in which case a set of required default features will be used</td></tr>
     <tr><td class="paramname">physicalDeviceIndex</td><td>Physical device to use. If not set, the first discrete device is used, or device 0.</td></tr>
-    <tr><td class="paramname">framesInFlightCount</td><td>How many frames the application pipelines. This decides how many copies every per-frame resource in the framework gets, and stays fixed for the lifetime of the device.</td></tr>
+    <tr><td class="paramname">framesInFlightCount</td><td>Number of frames in flight, which is the number of copies of every per-frame resource</td></tr>
   </table>
   </dd>
 </dl>
@@ -640,7 +640,7 @@ class&#160;</td><td class="memItemRight" valign="bottom"><b>Swapchain</b></td></
       </table>
 </div><div class="memdoc">
 
-<p>Create a pass with implicit attachments, given a certain extent and format. The list of formats will create mathcing color attachments. </p>
+<p>Create a pass with implicit attachments, given a certain extent and format. The list of formats will create matching color attachments. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">extent</td><td>Resolution of attachments</td></tr>
@@ -722,7 +722,7 @@ class&#160;</td><td class="memItemRight" valign="bottom"><b>Swapchain</b></td></
       </table>
 </div><div class="memdoc">
 
-<p>Create a new dynamic buffer holding exactly one copy per frame in flight. Use this for anything that is rewritten every frame, such as a model matrix that changes with time. </p>
+<p>Create a new dynamic buffer holding one copy per frame in flight. Use this for data that is updated every frame. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">elementSize</td><td>Size of one copy in bytes</td></tr>
@@ -883,7 +883,7 @@ class&#160;</td><td class="memItemRight" valign="bottom"><b>Swapchain</b></td></
       </table>
 </div><div class="memdoc">
 
-<p>Create a new swapchain. How many frames it keeps in flight is decided by the device. A headless device has nothing to present to, so it cannot create one. </p>
+<p>Create a new swapchain. Not available for a headless device. </p>
 <dl class="section return"><dt>Returns</dt><dd>A new swapchain, or nullptr if the device is headless</dd></dl>
 
 </div>
@@ -1108,7 +1108,7 @@ class&#160;</td><td class="memItemRight" valign="bottom"><b>Swapchain</b></td></
 </table>
 </div><div class="memdoc">
 
-<p>Get the frame in flight the device is currently on. The swapchain advances this when a frame is presented, so it is the same for the whole of an application's update and render pair. </p>
+<p>Get the index of the current frame in flight. The swapchain advances it when a frame is presented. </p>
 <dl class="section return"><dt>Returns</dt><dd>Index of the current frame in flight</dd></dl>
 
 </div>
@@ -1136,7 +1136,7 @@ class&#160;</td><td class="memItemRight" valign="bottom"><b>Swapchain</b></td></
 </table>
 </div><div class="memdoc">
 
-<p>Get how many frames the application pipelines. Every resource that the host rewrites while the device may still be reading the previous value needs this many copies, which the framework takes care of on its own. </p>
+<p>Get the number of frames in flight. </p>
 <dl class="section return"><dt>Returns</dt><dd>Number of frames in flight</dd></dl>
 
 </div>
@@ -1352,7 +1352,7 @@ class&#160;</td><td class="memItemRight" valign="bottom"><b>Swapchain</b></td></
 </table>
 </div><div class="memdoc">
 
-<p>Get the current verical sync mode. </p>
+<p>Get the current vertical sync mode. </p>
 <dl class="section return"><dt>Returns</dt><dd>True if vertical sync is activated, otherwise false.</dd></dl>
 
 </div>
@@ -1408,7 +1408,7 @@ class&#160;</td><td class="memItemRight" valign="bottom"><b>Swapchain</b></td></
 </table>
 </div><div class="memdoc">
 
-<p><a class="el" href="namespaceMandrill_1_1Check.html" title="Namespace with error checking functions for Mandrill.">Check</a> if the device was created without a window. A headless device has no surface and no swapchain, so an application has to drive it with a loop of its own and read the rendered images back itself. </p>
+<p><a class="el" href="namespaceMandrill_1_1Check.html" title="Namespace with error checking functions for Mandrill.">Check</a> if the device was created without a window. A headless device has no surface and no swapchain. </p>
 <dl class="section return"><dt>Returns</dt><dd>True if the device is headless, otherwise false</dd></dl>
 
 </div>
@@ -1436,7 +1436,7 @@ class&#160;</td><td class="memItemRight" valign="bottom"><b>Swapchain</b></td></
 </table>
 </div><div class="memdoc">
 
-<p>Turn a frame in flight index that may be kCurrentFrameInFlight into a concrete one. Used by the parts of the framework that let the caller leave the frame out. </p>
+<p>Resolve kCurrentFrameInFlight to the index of the current frame in flight. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">frameInFlightIndex</td><td>Index to resolve</td></tr>
