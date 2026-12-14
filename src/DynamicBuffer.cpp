@@ -59,9 +59,10 @@ uint32_t DynamicBuffer::resolveIndex(uint32_t index) const
     }
 
     if (!isPerFrame()) {
-        Log::Error("DynamicBuffer: The current frame in flight does not address this buffer, which holds {} elements "
-                   "and not one per frame in flight. Give the element index explicitly.",
-                   mElementCount);
+        Log::Error(
+            "DynamicBuffer: The buffer holds {} elements, not one per frame in flight, so the element index has to "
+            "be given explicitly",
+            mElementCount);
         return 0;
     }
 

@@ -41,7 +41,7 @@ Texture::Texture(ptr<Device> pDevice, TextureType type, VkFormat format, const s
             channels = STBI_rgb_alpha;
 
             if (!pData) {
-                Log::Error("Failed to load texture");
+                Log::Error("Failed to load texture {}", path.string());
                 return;
             }
 
@@ -68,7 +68,7 @@ Texture::Texture(ptr<Device> pDevice, TextureType type, VkFormat format, const s
             channels = STBI_rgb_alpha;
 
             if (!pData) {
-                Log::Error("Failed to load texture");
+                Log::Error("Failed to load texture {}", path.string());
                 return;
             }
 
@@ -87,7 +87,8 @@ Texture::Texture(ptr<Device> pDevice, TextureType type, VkFormat format, const s
         file.open();
 
         if (!file.hasGrid("density")) {
-            Log::Error("Density grid not found in volume");
+            Log::Error("No density grid found in {}", path.string());
+            return;
         }
 
         auto baseGrid = file.readGrid("density");
@@ -123,7 +124,7 @@ Texture::Texture(ptr<Device> pDevice, TextureType type, VkFormat format, const s
         break;
     }
     case TextureType::CubeMap: {
-        Log::Error("Not implemented");
+        Log::Error("Loading cube maps from file is not implemented");
         break;
     }
     }

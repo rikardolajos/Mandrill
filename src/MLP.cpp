@@ -90,7 +90,7 @@ bool MLP::readFile(const std::filesystem::path& path, std::vector<Layer>& layers
         is.read(reinterpret_cast<char*>(layer.biases.data()), layer.biases.size() * sizeof(float));
 
         if (!is) {
-            Log::Error("{} ended while reading layer {}", path.string(), i);
+            Log::Error("Unexpected end of {} while reading layer {}", path.string(), i);
             return false;
         }
 
@@ -108,9 +108,8 @@ bool MLP::readFile(const std::filesystem::path& path, std::vector<Layer>& layers
 void MLP::warnUnlessPlainStack(const std::filesystem::path& path, const std::vector<Layer>& layers) const
 {
     // Any network can be loaded, but mlpForward() in MLP.glsl only handles hidden layers of equal width
-    static constexpr const char* kNote =
-        "the mlpForward() in MLP.glsl evaluates a plain stack of equally wide hidden layers, so this network needs a "
-        "forward pass of its own";
+    static constexpr const char* kNote = "mlpForward() in MLP.glsl only supports hidden layers of equal width, so this "
+                                         "network needs its own forward pass";
 
     if (layers.size() < 2) {
         Log::Warning("{} has a single layer, {}", path.string(), kNote);
@@ -290,8 +289,8 @@ void MLP::setupCooperativeVector(bool printDebug)
         vkGetInstanceProcAddr(mpDevice->getInstance(), "vkConvertCooperativeVectorMatrixNV"));
 
     if (!mpfnVkConvertCooperativeVectorMatrixNV) {
-        Log::Error("Cooperative vector is not supported, the device has to be created with {} and the "
-                   "cooperativeVector feature",
+        Log::Error("Cooperative vector is not supported. Create the device with {} and the cooperativeVector feature "
+                   "enabled.",
                    VK_NV_COOPERATIVE_VECTOR_EXTENSION_NAME);
         return;
     }
@@ -325,7 +324,7 @@ void MLP::setupCooperativeVector(bool printDebug)
         {VK_COMPONENT_TYPE_FLOAT_E5M2_NV, "VK_COMPONENT_TYPE_FLOAT_E5M2_NV"},
     };
 
-    Log::Debug("Cooperative vector supported with following types");
+    Log::Debug("Cooperative vector supported with the following types:");
     uint32_t n;
     Check::Vk(coopVecPropsFunc(mpDevice->getPhysicalDevice(), &n, nullptr));
     std::vector<VkCooperativeVectorPropertiesNV> props(n);

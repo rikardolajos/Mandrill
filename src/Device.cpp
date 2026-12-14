@@ -720,7 +720,7 @@ ptr<Shader> Device::createShader(const std::vector<ShaderDesc>& desc)
 ptr<Swapchain> Device::createSwapchain()
 {
     if (isHeadless()) {
-        Log::Error("A headless device has no surface and can not create a swapchain");
+        Log::Error("A headless device has no surface and cannot create a swapchain");
         return nullptr;
     }
 

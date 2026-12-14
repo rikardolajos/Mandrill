@@ -20,7 +20,8 @@ AccelerationStructure::AccelerationStructure(ptr<Device> pDevice, std::weak_ptr<
 
     ptr<Scene> pScene = mwpScene.lock();
     if (!pScene) {
-        Log::Error("Scene not valid for acceleration structure");
+        Log::Error("The scene of the acceleration structure no longer exists");
+        return;
     }
 
     if (pScene->getNodes().empty()) {
@@ -59,7 +60,8 @@ void AccelerationStructure::createBLASes(VkBuildAccelerationStructureFlagsKHR fl
 
     ptr<Scene> pScene = mwpScene.lock();
     if (!pScene) {
-        Log::Error("Scene not valid for acceleration structure");
+        Log::Error("The scene of the acceleration structure no longer exists");
+        return;
     }
 
     // Loop over the meshes in the scene
@@ -199,7 +201,8 @@ void AccelerationStructure::createTLAS(VkBuildAccelerationStructureFlagsKHR flag
 {
     ptr<Scene> pScene = mwpScene.lock();
     if (!pScene) {
-        Log::Error("Scene not valid for acceleration structure");
+        Log::Error("The scene of the acceleration structure no longer exists");
+        return;
     }
 
     uint32_t instanceCount = 0;

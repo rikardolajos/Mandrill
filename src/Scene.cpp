@@ -497,8 +497,8 @@ void Scene::createDescriptors(ptr<Camera> pCamera)
     }
 
     if (mShaderResources.empty()) {
-        Log::Error("Scene::createDescriptors() - No node has a pipeline, so the scene cannot tell which shaders it is "
-                   "rendered with. Call Node::setPipeline() before creating the descriptors.");
+        Log::Error("Scene::createDescriptors() - No node has a pipeline. Call Node::setPipeline() before creating the "
+                   "descriptors.");
     }
 }
 
@@ -533,7 +533,7 @@ void Scene::createDescriptorsForShader(ptr<Shader> pShader, ptr<Camera> pCamera)
     // Materials have their own descriptor sets, find the set index from one of the material bindings
     auto materialInfo = pShader->getResourceInfo("baseColorTexture");
     if (!materialInfo) {
-        Log::Error("Shader has no baseColorTexture, so the scene cannot find which set the materials belong to");
+        Log::Error("Shader has no baseColorTexture, which is needed to find the material descriptor set");
         return;
     }
 
@@ -860,8 +860,7 @@ std::vector<uint32_t> Scene::loadFromOBJ(const std::filesystem::path& path, cons
         // A grayscale map_Pr works as a glTF metallic-roughness texture, but a separate map_Pm would need to be packed
         setTexture(material.roughness_texname, MaterialTextureBit::MetallicRoughness, mat.metallicRoughnessTexturePath);
         if (!material.metallic_texname.empty() && material.metallic_texname != material.roughness_texname) {
-            Log::Warning("Material {}: map_Pm ({}) is in an image of its own and cannot be packed with map_Pr, so the "
-                         "metallic factor is used instead",
+            Log::Warning("Material {}: map_Pm ({}) cannot be combined with map_Pr, using the metallic factor instead",
                          material.name, material.metallic_texname);
         }
 

@@ -24,7 +24,7 @@ class ShaderIncluder : public shaderc::CompileOptions::IncluderInterface
                 Log::Warning("ShaderIncluder::ReadFile: Could not read shader file '{0}'", filepath);
             }
         } else {
-            Log::Warning("ShaderIncluder::ReadFile Could not open shader file '{0}'", filepath);
+            Log::Warning("ShaderIncluder::ReadFile: Could not open shader file '{0}'", filepath);
         }
         return sourceCode;
     }
@@ -42,7 +42,7 @@ class ShaderIncluder : public shaderc::CompileOptions::IncluderInterface
             name = incPath.string();
             contents = ReadFile(name);
         } else {
-            Log::Warning("ShaderIncluder::ReadFile Could not open shader file '{0}'", incPath.string());
+            Log::Warning("ShaderIncluder::ReadFile: Could not open shader file '{0}'", incPath.string());
             contents = "cannot find " + incPath.string();
         }
 
@@ -404,7 +404,7 @@ void Shader::createShader()
                                "specialization constants.");
                 }
             } else if (binding->array.dims_count > 1) {
-                Log::Error("Array descriptors with more than 1 dimension is not supported.");
+                Log::Error("Array descriptors with more than 1 dimension are not supported.");
             }
         }
     }
@@ -455,9 +455,10 @@ void Shader::createShader()
         }
         auto [it, inserted] = mResourceInfos.emplace(pName, info);
         if (!inserted && (it->second.set != info.set || it->second.binding != info.binding)) {
-            Log::Warning("Shader declares '{}' at more than one binding, set {} binding {} will not be reachable by "
-                         "name. Bind it explicitly by set and binding instead.",
-                         pName, info.set, info.binding);
+            Log::Warning(
+                "Shader declares '{}' at more than one binding, so set {} binding {} cannot be reached by name. "
+                "Give the resources unique names.",
+                pName, info.set, info.binding);
         }
     };
 
@@ -576,9 +577,9 @@ const Shader::ResourceInfo* Shader::resolveResource(const std::string& name, con
 {
     auto found = mResourceInfos.find(name);
     if (found == mResourceInfos.end()) {
-        Log::Error("Shader has no resource named '{}'. Check the spelling against the shader, and note that a block "
-                   "declared without an instance name is reached through its block type name.",
-                   name);
+        Log::Error(
+            "Shader has no resource named '{}'. A block without an instance name is found by its block type name.",
+            name);
         return nullptr;
     }
 
@@ -883,7 +884,7 @@ std::vector<uint32_t> Shader::getDynamicOffsets(uint32_t set, uint32_t frameInFl
         if (frameInFlightIndex != 0) {
             uint64_t key = (static_cast<uint64_t>(set) << 32) | binding;
             if (mReportedDynamicBindings.insert(key).second) {
-                Log::Error("Set {} binding {} is a dynamic descriptor, but what is attached to it does not hold one "
+                Log::Error("Set {} binding {} is a dynamic descriptor, but the attached resource does not hold one "
                            "copy per frame in flight. Attach a DynamicBuffer, or bind the set with "
                            "bindResourcesWithOffsets().",
                            set, binding);

@@ -80,7 +80,7 @@ namespace Mandrill
                 return nullptr;
             }
             if (!it->second.pImage) {
-                Log::Error("Resource {} has no image yet, since the render graph has not compiled", name);
+                Log::Error("Resource {} has no image until the render graph has been compiled", name);
             }
             return it->second.pImage;
         }

@@ -43,7 +43,7 @@ namespace Mandrill
                 this->pResource = pResource;
                 break;
             default:
-                Log::Error("DescriptorDesc: DescriptorType and Resource mismatch\n");
+                Log::Error("DescriptorDesc: DescriptorType and Resource mismatch");
             }
         }
 
@@ -81,7 +81,7 @@ namespace Mandrill
                 this->pResource = std::static_pointer_cast<AccelerationStructure>(pResource);
                 break;
             default:
-                Log::Error("DescriptorDesc: DescriptorType not supported\n");
+                Log::Error("DescriptorDesc: DescriptorType not supported");
             }
         }
 

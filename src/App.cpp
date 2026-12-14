@@ -554,7 +554,7 @@ void App::baseMouseButtonCallback(GLFWwindow* pWindow, int button, int action, i
 void App::initGLFW(const std::string& title, uint32_t width, uint32_t height)
 {
     if (glfwInit() == GLFW_FALSE) {
-        Log::Error("Failed to initialze GLFW");
+        Log::Error("Failed to initialize GLFW");
         Check::GLFW();
     }
 

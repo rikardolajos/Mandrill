@@ -214,8 +214,7 @@ bool RenderGraph::validate() const
 
             auto writer = resourceWriter.find(output);
             if (writer != resourceWriter.end()) {
-                Log::Error("Resource {} is written by both pass {} and pass {}, but a render graph resource can only "
-                           "be written by one pass",
+                Log::Error("Resource {} is written by both pass {} and pass {}, but can only be written by one pass",
                            output, writer->second, pass.name);
                 valid = false;
             } else {
