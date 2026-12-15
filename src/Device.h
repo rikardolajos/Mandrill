@@ -48,8 +48,10 @@ namespace Mandrill
         /// </summary>
         /// <param name="pWindow">GLFW window to create render context for, or nullptr for a headless device</param>
         /// <param name="extensions">Extra device extensions to activate</param>
-        /// <param name="pFeatures">Pointer to a pNext-chain of features to link with when creating device, can be
-        /// nullptr in which case a set of required default features will be used</param>
+        /// <param name="pFeatures">Pointer to a pNext-chain of extra features to enable, can be nullptr. Mandrill's
+        /// required features (and its optional ones, if supported) are always enabled. Requested features in a struct
+        /// type Mandrill already uses are merged into it, other structs are appended to the chain. The chain is
+        /// restored before the constructor returns.</param>
         /// <param name="physicalDeviceIndex">Physical device to use. If not set, the first discrete device is used, or
         /// device 0.</param>
         /// <param name="framesInFlightCount">Number of frames in flight, which is the number of copies of every

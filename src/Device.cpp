@@ -17,6 +17,8 @@
 #include "Shader.h"
 #include "Texture.h"
 
+#include <cstring>
+
 #if MANDRILL_LINUX || MANDRILL_MACOS
 #include <csignal>
 #endif
@@ -316,6 +318,60 @@ static uint32_t getQueueFamilyIndex(VkPhysicalDevice physicalDevice, VkSurfaceKH
     return index;
 }
 
+// OR the feature flags of src into dst, which must be of the same type. Only the feature structs used by Mandrill's
+// default chain are known, returns false if the type is unknown.
+static bool mergeFeatures(VkBaseOutStructure* pDst, const VkBaseOutStructure* pSrc)
+{
+    size_t size;
+    switch (pDst->sType) {
+    case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2:
+        size = sizeof(VkPhysicalDeviceFeatures2);
+        break;
+    case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_1_FEATURES:
+        size = sizeof(VkPhysicalDeviceVulkan11Features);
+        break;
+    case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES:
+        size = sizeof(VkPhysicalDeviceVulkan12Features);
+        break;
+    case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES:
+        size = sizeof(VkPhysicalDeviceVulkan13Features);
+        break;
+    case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_4_FEATURES:
+        size = sizeof(VkPhysicalDeviceVulkan14Features);
+        break;
+    case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ACCELERATION_STRUCTURE_FEATURES_KHR:
+        size = sizeof(VkPhysicalDeviceAccelerationStructureFeaturesKHR);
+        break;
+    case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RAY_TRACING_PIPELINE_FEATURES_KHR:
+        size = sizeof(VkPhysicalDeviceRayTracingPipelineFeaturesKHR);
+        break;
+    default:
+        return false;
+    }
+
+    // All of these structs are sType and pNext followed by only VkBool32 members
+    constexpr size_t offset = sizeof(VkBaseOutStructure);
+    const size_t n = (size - offset) / sizeof(VkBool32);
+    auto* dst = reinterpret_cast<VkBool32*>(reinterpret_cast<uint8_t*>(pDst) + offset);
+    auto* src = reinterpret_cast<const VkBool32*>(reinterpret_cast<const uint8_t*>(pSrc) + offset);
+    for (size_t i = 0; i < n; i++) {
+        dst[i] = dst[i] || src[i] ? VK_TRUE : VK_FALSE;
+    }
+
+    return true;
+}
+
+// Append extensions to a list, skipping those already listed
+static void appendUnique(std::vector<const char*>& list, const std::vector<const char*>& extensions)
+{
+    for (const char* e : extensions) {
+        if (std::find_if(list.begin(), list.end(), [e](const char* l) { return std::strcmp(l, e) == 0; }) ==
+            list.end()) {
+            list.push_back(e);
+        }
+    }
+}
+
 void Device::createDevice(const std::vector<const char*>& extensions, VkPhysicalDeviceFeatures2* pFeatures,
                           uint32_t physicalDeviceIndex)
 {
@@ -330,7 +386,7 @@ void Device::createDevice(const std::vector<const char*>& extensions, VkPhysical
     if (!isHeadless()) {
         deviceExtensions.push_back(VK_KHR_SWAPCHAIN_EXTENSION_NAME);
     }
-    deviceExtensions.insert(deviceExtensions.end(), extensions.begin(), extensions.end());
+    appendUnique(deviceExtensions, extensions);
 
     // Iterate all physical devices
     uint32_t n = 0;
@@ -412,7 +468,7 @@ void Device::createDevice(const std::vector<const char*>& extensions, VkPhysical
     mRayTracingSupport = checkDeviceExtensionSupport(mPhysicalDevice, raytracingExtensions, print);
 
     if (mRayTracingSupport) {
-        deviceExtensions.insert(deviceExtensions.end(), raytracingExtensions.begin(), raytracingExtensions.end());
+        appendUnique(deviceExtensions, raytracingExtensions);
     } else {
         Log::Warning("The chosen physical device does not support ray tracing");
     }
@@ -543,38 +599,78 @@ void Device::createDevice(const std::vector<const char*>& extensions, VkPhysical
 
     features2.pNext = &vk14Features;
 
-    // Only report on the default features, features from the caller replace them
-    if (!pFeatures) {
-        auto join = [](const std::vector<const char*>& names) {
-            std::string joined;
-            for (const char* name : names) {
-                joined += joined.empty() ? name : std::string(", ") + name;
-            }
-            return joined;
-        };
+    auto join = [](const std::vector<const char*>& names) {
+        std::string joined;
+        for (const char* name : names) {
+            joined += joined.empty() ? name : std::string(", ") + name;
+        }
+        return joined;
+    };
 
-        if (!missingRequired.empty()) {
-            Log::Error("The chosen physical device does not support the required features: {}", join(missingRequired));
-            return;
+    if (!missingRequired.empty()) {
+        Log::Error("The chosen physical device does not support the required features: {}", join(missingRequired));
+        return;
+    }
+
+    if (!missingOptional.empty()) {
+        Log::Warning("The chosen physical device does not support these optional features, which are left "
+                     "disabled: {}",
+                     join(missingOptional));
+    }
+
+    // Merge the features requested by the caller into the default features
+    std::vector<std::pair<VkBaseOutStructure*, VkBaseOutStructure*>> relinked;
+    {
+        VkBaseOutStructure* pTail = reinterpret_cast<VkBaseOutStructure*>(&features2);
+        while (pTail->pNext) {
+            pTail = pTail->pNext;
         }
 
-        if (!missingOptional.empty()) {
-            Log::Warning("The chosen physical device does not support these optional features, which are left "
-                         "disabled: {}",
-                         join(missingOptional));
+        std::vector<VkBaseOutStructure*> requested;
+        for (auto* p = reinterpret_cast<VkBaseOutStructure*>(pFeatures); p; p = p->pNext) {
+            requested.push_back(p);
+        }
+
+        for (VkBaseOutStructure* pSrc : requested) {
+            // Find a struct of the same type in Mandrill's chain
+            VkBaseOutStructure* pDst = reinterpret_cast<VkBaseOutStructure*>(&features2);
+            while (pDst && pDst->sType != pSrc->sType) {
+                pDst = pDst->pNext;
+            }
+
+            if (pDst) {
+                if (!mergeFeatures(pDst, pSrc)) {
+                    // A struct the caller appended earlier, which cannot be merged since its layout is unknown
+                    Log::Warning("Requested feature struct of type {} is listed more than once, ignoring duplicate",
+                                 static_cast<int>(pSrc->sType));
+                }
+                continue;
+            }
+
+            relinked.emplace_back(pSrc, pSrc->pNext);
+            pSrc->pNext = nullptr;
+            pTail->pNext = pSrc;
+            pTail = pSrc;
         }
     }
 
     VkDeviceCreateInfo ci = {
         .sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO,
-        .pNext = pFeatures ? pFeatures : &features2,
+        .pNext = &features2,
         .queueCreateInfoCount = 1,
         .pQueueCreateInfos = &queueCreateInfo,
         .enabledExtensionCount = count(deviceExtensions),
         .ppEnabledExtensionNames = deviceExtensions.data(),
     };
 
-    Check::Vk(vkCreateDevice(mPhysicalDevice, &ci, nullptr, &mDevice));
+    VkResult result = vkCreateDevice(mPhysicalDevice, &ci, nullptr, &mDevice);
+
+    // Restore the caller's chain
+    for (auto& [pStruct, pNext] : relinked) {
+        pStruct->pNext = pNext;
+    }
+
+    Check::Vk(result);
 }
 
 void Device::createCommandPool()

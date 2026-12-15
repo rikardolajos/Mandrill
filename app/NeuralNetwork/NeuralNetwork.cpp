@@ -33,8 +33,7 @@ public:
 
     NeuralNetwork(const std::filesystem::path& networkPath) : App("Neural Network", 1024, 1024)
     {
-        // Create a Vulkan instance and device with cooperative vector and half precision support. The feature chain
-        // replaces the default one, so it also lists the features Mandrill needs.
+        // Create a Vulkan instance and device with cooperative vector and half precision support
         std::vector<const char*> extensions = {
             VK_NV_COOPERATIVE_VECTOR_EXTENSION_NAME,
             // Needed by the ReLU in MLP.glsl
@@ -50,34 +49,13 @@ public:
         VkPhysicalDeviceVulkan12Features vk12Features = {
             .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES,
             .pNext = &vk11Features,
-            .uniformAndStorageBuffer8BitAccess = VK_TRUE,
             .shaderFloat16 = VK_TRUE,
             .scalarBlockLayout = VK_TRUE,
-            .timelineSemaphore = VK_TRUE,
-            // The network is accessed by device address
-            .bufferDeviceAddress = VK_TRUE,
-            .vulkanMemoryModel = VK_TRUE,
-            .vulkanMemoryModelDeviceScope = VK_TRUE,
-        };
-
-        VkPhysicalDeviceVulkan13Features vk13Features = {
-            .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES,
-            .pNext = &vk12Features,
-            .shaderDemoteToHelperInvocation = VK_TRUE,
-            .synchronization2 = VK_TRUE,
-            .dynamicRendering = VK_TRUE,
-        };
-
-        VkPhysicalDeviceVulkan14Features vk14Features = {
-            .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_4_FEATURES,
-            .pNext = &vk13Features,
-            .dynamicRenderingLocalRead = VK_TRUE,
-            .pushDescriptor = VK_TRUE,
         };
 
         VkPhysicalDeviceShaderReplicatedCompositesFeaturesEXT replicatedCompositesFeatures = {
             .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_REPLICATED_COMPOSITES_FEATURES_EXT,
-            .pNext = &vk14Features,
+            .pNext = &vk12Features,
             .shaderReplicatedComposites = VK_TRUE,
         };
 
@@ -90,17 +68,6 @@ public:
         VkPhysicalDeviceFeatures2 features2 = {
             .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2,
             .pNext = &coopVecFeatures,
-            .features =
-                {
-                    .independentBlend = VK_TRUE,
-                    .fillModeNonSolid = VK_TRUE,
-                    .wideLines = VK_TRUE,
-                    .largePoints = VK_TRUE,
-                    .samplerAnisotropy = VK_TRUE,
-                    .vertexPipelineStoresAndAtomics = VK_TRUE,
-                    .fragmentStoresAndAtomics = VK_TRUE,
-                    .shaderInt64 = VK_TRUE,
-                },
         };
 
         mpDevice = make_ptr<Device>(mpWindow, extensions, &features2);
